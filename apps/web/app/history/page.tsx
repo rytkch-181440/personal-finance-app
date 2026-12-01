@@ -1,79 +1,128 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Select } from "@/components/ui/select";
 import { Tabs } from "@/components/ui/tabs";
-import { CatIcon, loadStoredCats, KN, type StoredCats } from "@/components/categories/category-icon";
+import { CatIcon } from "@/components/categories/category-icon";
+import { useCategories } from "@/components/categories/use-categories";
+import { listTransactions } from "@/lib/api/transactions";
+import type { EntryType, Transaction } from "@/lib/api/types";
 
 const yen = (n: number) => "¥" + Math.abs(n).toLocaleString("ja-JP");
+const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 
-type Row = { memo: string; cat: string; type: "expense" | "income"; amt: number };
-type DayGroup = { date: string; rows: Row[] };
-
-const DAYS: DayGroup[] = [
-  { date: "11/24(火)", rows: [
-    { memo: "ランチ", cat: "食費", type: "expense", amt: 980 },
-    { memo: "ドラッグストア", cat: "日用品", type: "expense", amt: 1860 },
-  ]},
-  { date: "11/23(月・祝)", rows: [
-    { memo: "映画", cat: "娯楽", type: "expense", amt: 2000 },
-    { memo: "スーパー", cat: "食費", type: "expense", amt: 4320 },
-  ]},
-  { date: "11/22(日)", rows: [
-    { memo: "ICチャージ", cat: "交通", type: "expense", amt: 3000 },
-    { memo: "外食", cat: "食費", type: "expense", amt: 4000 },
-  ]},
-  { date: "11/21(土)", rows: [
-    { memo: "スーパー", cat: "食費", type: "expense", amt: 4830 },
-  ]},
-  { date: "11/20(金)", rows: [
-    { memo: "水道", cat: "住居・光熱", type: "expense", amt: 4000 },
-    { memo: "イベント", cat: "娯楽", type: "expense", amt: 4510 },
-  ]},
-  { date: "11/19(木)", rows: [
-    { memo: "動画配信", cat: "娯楽", type: "expense", amt: 1490 },
-    { memo: "カフェ", cat: "食費", type: "expense", amt: 560 },
-  ]},
-  { date: "11/18(水)", rows: [
-    { memo: "原稿料", cat: "副収入", type: "income", amt: 18000 },
-    { memo: "ICチャージ", cat: "交通", type: "expense", amt: 1400 },
-    { memo: "美容院", cat: "衣服・美容", type: "expense", amt: 3000 },
-  ]},
-];
-
-function toKMap(tree: StoredCats | null) {
-  const map: Record<string, string> = {};
-  if (tree)
-    (["expense", "income"] as const).forEach((k) =>
-      tree[k].forEach((p) => {
-        if (p.icon) map[p.name] = p.icon;
-        (p.children ?? []).forEach((c) => {
-          if (c.icon) map[c.name] = c.icon;
-        });
-      })
-    );
-  return map;
+function currentMonth() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
-export default function HistoryPage() {
-  const [tree] = useState<StoredCats | null>(() => loadStoredCats());
-  const kMap = toKMap(tree);
-  const [filter, setFilter] = useState("all");
+function monthOptions(): { label: string; value: string }[] {
+  const now = new Date();
+  const opts: { label: string; value: string }[] = [];
+  for (let i = 0; i < 12; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const v = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    opts.push({ label: `${d.getFullYear()}年${d.getMonth() + 1}月`, value: v });
+  }
+  return opts;
+}
 
-  const groups = DAYS.map((d) => ({
-    date: d.date,
-    rows: d.rows.filter((r) => filter === "all" || r.type === filter),
-  }))
-    .filter((d) => d.rows.length > 0)
-    .map((d) => {
-      const sum = d.rows.reduce((a, r) => a + (r.type === "income" ? r.amt : -r.amt), 0);
-      return {
-        date: d.date,
-        total: (sum < 0 ? "−" : "+") + yen(sum),
-        rows: d.rows,
+function monthRange(month: string): { from: string; to: string } {
+  const [y, m] = month.split("-").map(Number);
+  const last = new Date(y, m, 0).getDate();
+  return {
+    from: `${month}-01`,
+    to: `${month}-${String(last).padStart(2, "0")}`,
+  };
+}
+
+function dayLabel(iso: string) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const date = new Date(y, m - 1, d);
+  return `${m}/${d}(${WEEKDAYS[date.getDay()]})`;
+}
+
+type Row = {
+  id: string;
+  memo: string;
+  cat: string;
+  iconName: string;
+  type: EntryType;
+  amt: number;
+};
+
+export default function HistoryPage() {
+  const { catInfo, kMap, loading } = useCategories();
+  const [month, setMonth] = useState(currentMonth);
+  const [filter, setFilter] = useState<"all" | EntryType>("all");
+  const [rows, setRows] = useState<Transaction[]>([]);
+  const [fetchError, setFetchError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const { from, to } = monthRange(month);
+    listTransactions({ from, to })
+      .then((data) => {
+        if (!cancelled) {
+          setRows(data);
+          setFetchError(null);
+        }
+      })
+      .catch((e) => {
+        if (!cancelled)
+          setFetchError(e instanceof Error ? e.message : "取得に失敗しました。");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [month]);
+
+  const groups = useMemo(() => {
+    const byDay = new Map<string, Row[]>();
+    for (const t of rows) {
+      if (filter !== "all" && t.entry_type !== filter) continue;
+      const info = catInfo[t.category_id];
+      const leaf = info?.name ?? "";
+      const row: Row = {
+        id: t.id,
+        memo: t.memo || leaf,
+        cat: info?.parentName || leaf,
+        iconName: info?.parentName || leaf,
+        type: t.entry_type,
+        amt: t.amount,
       };
-    });
+      const list = byDay.get(t.occurred_on) ?? [];
+      list.push(row);
+      byDay.set(t.occurred_on, list);
+    }
+    return [...byDay.entries()]
+      .sort((a, b) => b[0].localeCompare(a[0]))
+      .map(([date, dayRows]) => {
+        const sum = dayRows.reduce(
+          (a, r) => a + (r.type === "income" ? r.amt : -r.amt),
+          0
+        );
+        return {
+          date: dayLabel(date),
+          total: (sum < 0 ? "−" : "+") + yen(sum),
+          rows: dayRows,
+        };
+      });
+  }, [rows, filter, catInfo]);
+
+  const summary = useMemo(() => {
+    let inc = 0;
+    let exp = 0;
+    for (const t of rows) {
+      if (t.entry_type === "income") inc += t.amount;
+      else exp += t.amount;
+    }
+    return { inc, exp, net: inc - exp };
+  }, [rows]);
+
+  const [my, mm] = month.split("-").map(Number);
+  const monthLabel = `${my}月`;
 
   return (
     <>
@@ -84,23 +133,26 @@ export default function HistoryPage() {
           <h1 style={{ margin: 0, fontSize: 28, lineHeight: 1.25 }}>履歴</h1>
           <div style={{ width: 200 }}>
             <Select
-              options={[
-                { label: "2026年11月", value: "2026-11" },
-                { label: "2026年10月", value: "2026-10" },
-                { label: "2026年9月", value: "2026-09" },
-              ]}
-              defaultValue="2026-11"
+              aria-label="月"
+              options={monthOptions()}
+              value={month}
+              onChange={(e) => setMonth(e.target.value)}
             />
           </div>
         </header>
+
+        {fetchError && <p style={{ margin: 0, fontSize: 14, color: "var(--red-600)" }}>{fetchError}</p>}
 
         <section
           aria-label="今月のサマリー"
           style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(180px, 100%), 1fr))", gap: 16 }}
         >
-          <Card eyebrow="11月の収入" title="¥330,400" />
-          <Card eyebrow="11月の支出" title="¥213,020" />
-          <Card eyebrow="11月の収支" title="+¥117,380" />
+          <Card eyebrow={`${monthLabel}の収入`} title={yen(summary.inc)} />
+          <Card eyebrow={`${monthLabel}の支出`} title={yen(summary.exp)} />
+          <Card
+            eyebrow={`${monthLabel}の収支`}
+            title={(summary.net < 0 ? "−" : "+") + yen(summary.net)}
+          />
         </section>
 
         <div style={{ width: 320, maxWidth: "100%" }}>
@@ -111,7 +163,7 @@ export default function HistoryPage() {
               { label: "収入", value: "income" },
             ]}
             value={filter}
-            onChange={setFilter}
+            onChange={(v) => setFilter(v as "all" | EntryType)}
           />
         </div>
 
@@ -131,11 +183,11 @@ export default function HistoryPage() {
               </div>
               <Card flat>
                 <div style={{ display: "flex", flexDirection: "column" }}>
-                  {g.rows.map((r, i) => {
+                  {g.rows.map((r) => {
                     const color = r.type === "income" ? "var(--blue-600)" : "var(--text-heading)";
                     return (
                       <div
-                        key={i}
+                        key={r.id}
                         style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, minHeight: 56, padding: "6px 0", borderTop: "1px solid var(--border-default)" }}
                       >
                         <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
@@ -152,7 +204,7 @@ export default function HistoryPage() {
                               color: "var(--blue-700)",
                             }}
                           >
-                            <CatIcon name={r.cat} kMap={kMap} size={18} />
+                            <CatIcon name={r.iconName} kMap={kMap} size={18} />
                           </span>
                           <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
                             <span style={{ fontSize: 15, fontWeight: 500, color: "var(--text-heading)" }}>{r.memo}</span>
@@ -169,6 +221,11 @@ export default function HistoryPage() {
               </Card>
             </div>
           ))}
+          {!loading && groups.length === 0 && (
+            <p style={{ margin: 0, fontSize: 14, color: "var(--text-muted)" }}>
+              この月の記録はありません。
+            </p>
+          )}
         </section>
       </main>
     </>

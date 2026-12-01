@@ -1,6 +1,5 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import {
   Banknote,
   BookOpen,
@@ -21,6 +20,7 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
+import type { Category, EntryType } from "@/lib/api/types";
 
 export const ICONS: Record<string, LucideIcon> = {
   tag: Tag,
@@ -93,26 +93,68 @@ export const KN: Record<string, string> = {
   賞与: "gift",
 };
 
-export type CatChild = { name: string; icon?: string };
-export type CatParent = { name: string; icon?: string; children?: CatChild[] };
+export type CatChild = { id?: string; name: string; icon?: string };
+export type CatParent = {
+  id?: string;
+  name: string;
+  icon?: string;
+  children?: CatChild[];
+};
 export type StoredCats = { expense: CatParent[]; income: CatParent[] };
 
-export function loadStoredCats(): StoredCats | null {
-  try {
-    const t = JSON.parse(localStorage.getItem("kakeibo.cats.v1") ?? "null");
-    if (t && Array.isArray(t.expense) && Array.isArray(t.income)) return t as StoredCats;
-  } catch {
-    /* noop */
+/** APIのフラットなカテゴリ一覧を 大分類→小分類 のツリーに変換する */
+export function buildCatTree(categories: Category[]): StoredCats {
+  const tree: StoredCats = { expense: [], income: [] };
+  const byType = (t: EntryType) =>
+    categories
+      .filter((c) => c.type === t)
+      .sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name, "ja"));
+
+  for (const t of ["expense", "income"] as const) {
+    const items = byType(t);
+    const parents = items.filter((c) => c.parent_id === null);
+    tree[t] = parents.map((p) => ({
+      id: p.id,
+      name: p.name,
+      icon: p.icon ?? undefined,
+      children: items
+        .filter((c) => c.parent_id === p.id)
+        .map((c) => ({ id: c.id, name: c.name, icon: c.icon ?? undefined })),
+    }));
   }
-  return null;
+  return tree;
 }
 
-export function saveStoredCats(tree: StoredCats) {
-  try {
-    localStorage.setItem("kakeibo.cats.v1", JSON.stringify(tree));
-  } catch {
-    /* noop */
+/** カテゴリID → 表示情報（名前・大分類名・type）のマップを作る */
+export function buildCatInfo(
+  categories: Category[]
+): Record<string, { name: string; parentName: string; type: EntryType }> {
+  const byId = new Map(categories.map((c) => [c.id, c]));
+  const info: Record<string, { name: string; parentName: string; type: EntryType }> = {};
+  for (const c of categories) {
+    const parent = c.parent_id ? byId.get(c.parent_id) : undefined;
+    info[c.id] = {
+      name: c.name,
+      parentName: parent?.name ?? "",
+      type: c.type,
+    };
   }
+  return info;
+}
+
+/** ツリーから アイコン名→アイコンキー のマップを作る */
+export function buildKMap(tree: StoredCats | null): Record<string, string> {
+  const map: Record<string, string> = {};
+  if (tree)
+    (["expense", "income"] as const).forEach((k) =>
+      tree[k].forEach((p) => {
+        if (p.icon) map[p.name] = p.icon;
+        (p.children ?? []).forEach((c) => {
+          if (c.icon) map[c.name] = c.icon;
+        });
+      })
+    );
+  return map;
 }
 
 export function iconKeyFor(name: string, kMap: Record<string, string>): string {
@@ -121,27 +163,6 @@ export function iconKeyFor(name: string, kMap: Record<string, string>): string {
 
 export function iconFor(name: string, kMap: Record<string, string>): LucideIcon {
   return ICONS[iconKeyFor(name, kMap)] ?? Tag;
-}
-
-/** localStorage のカテゴリ設定を読み込み、アイコン名→Lucide コンポーネントのマップを返す */
-export function useCategoryIcons() {
-  const [kStored] = useState<StoredCats | null>(() =>
-    typeof window === "undefined" ? null : loadStoredCats()
-  );
-  const kMap = useMemo(() => {
-    const map: Record<string, string> = {};
-    if (kStored)
-      (["expense", "income"] as const).forEach((k) =>
-        kStored[k].forEach((p) => {
-          if (p.icon) map[p.name] = p.icon;
-          (p.children ?? []).forEach((c) => {
-            if (c.icon) map[c.name] = c.icon;
-          });
-        })
-      );
-    return map;
-  }, [kStored]);
-  return { kStored, kMap };
 }
 
 export function CatIcon({

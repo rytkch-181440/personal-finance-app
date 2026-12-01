@@ -1,47 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs } from "@/components/ui/tabs";
+import { ApiError } from "@/lib/api/client";
+import {
+  createCategory,
+  deleteCategory,
+  updateCategory,
+} from "@/lib/api/categories";
 import {
   ICONS,
   ICON_IDS,
   ICON_LABELS,
-  KN,
-  loadStoredCats,
-  saveStoredCats,
-  type CatParent,
   type StoredCats,
 } from "@/components/categories/category-icon";
+import { useCategories } from "@/components/categories/use-categories";
 
 type Type = "expense" | "income";
-type EditState = { level: "parent" | "child"; orig: string } | null;
+type EditState = { level: "parent" | "child"; id: string; orig: string } | null;
 
-const DEFAULT_TREE: StoredCats = {
-  expense: [
-    { name: "食費", icon: "utensils", children: [{ name: "食料品", icon: "cart" }, { name: "外食", icon: "utensils" }, { name: "カフェ", icon: "coffee" }, { name: "惣菜・弁当", icon: "utensils" }] },
-    { name: "日用品", icon: "cart", children: [{ name: "消耗品", icon: "tag" }, { name: "洗剤・衛生用品", icon: "tag" }, { name: "雑貨", icon: "tag" }] },
-    { name: "交通", icon: "car", children: [{ name: "電車・バス", icon: "tag" }, { name: "タクシー", icon: "car" }, { name: "ガソリン", icon: "tag" }] },
-    { name: "住居・光熱", icon: "house", children: [{ name: "家賃", icon: "house" }, { name: "電気", icon: "zap" }, { name: "ガス", icon: "tag" }, { name: "水道", icon: "tag" }] },
-    { name: "通信", icon: "phone", children: [{ name: "スマホ", icon: "phone" }, { name: "インターネット", icon: "tag" }] },
-    { name: "娯楽", icon: "game", children: [{ name: "映画・動画", icon: "tag" }, { name: "本", icon: "book" }, { name: "ゲーム", icon: "game" }] },
-    { name: "衣服・美容", icon: "shirt", children: [{ name: "衣類", icon: "shirt" }, { name: "美容院", icon: "tag" }] },
-    { name: "医療", icon: "heart", children: [{ name: "通院", icon: "heart" }, { name: "薬", icon: "tag" }] },
-    { name: "その他", icon: "dots", children: [] },
-  ],
-  income: [
-    { name: "給与", icon: "banknote", children: [{ name: "本給", icon: "banknote" }, { name: "賞与", icon: "gift" }] },
-    { name: "副収入", icon: "wallet", children: [] },
-    { name: "お小遣い", icon: "gift", children: [] },
-    { name: "その他", icon: "dots", children: [] },
-  ],
-};
-
-function toDefault(): StoredCats {
-  return JSON.parse(JSON.stringify(DEFAULT_TREE)) as StoredCats;
-}
+const EMPTY_TREE: StoredCats = { expense: [], income: [] };
 
 function CatGlyph({ icon, size = 18 }: { icon?: string; size?: number }) {
   const Icon = ICONS[icon ?? "tag"] ?? ICONS.tag;
@@ -49,12 +30,10 @@ function CatGlyph({ icon, size = 18 }: { icon?: string; size?: number }) {
 }
 
 export default function CategoriesPage() {
-  const [tree, setTree] = useState<StoredCats>(() => loadStoredCats() ?? toDefault());
+  const { tree: fetchedTree, loading, error, refresh } = useCategories();
+  const tree = fetchedTree ?? EMPTY_TREE;
   const [type, setType] = useState<Type>("expense");
-  const [sel, setSel] = useState<Record<Type, string>>(() => ({
-    expense: tree.expense[0]?.name ?? "",
-    income: tree.income[0]?.name ?? "",
-  }));
+  const [sel, setSel] = useState<Record<Type, string>>({ expense: "", income: "" });
   const [newParent, setNewParent] = useState("");
   const [newParentIcon, setNewParentIcon] = useState("tag");
   const [newChild, setNewChild] = useState("");
@@ -62,11 +41,29 @@ export default function CategoriesPage() {
   const [edit, setEdit] = useState<EditState>(null);
   const [editName, setEditName] = useState("");
   const [editIcon, setEditIcon] = useState("tag");
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
-  const commit = (next: StoredCats, selNext?: Record<Type, string>) => {
-    setTree(next);
-    if (selNext) setSel(selNext);
-    saveStoredCats(next);
+  useEffect(() => {
+    setSel((prev) => ({
+      expense: prev.expense || tree.expense[0]?.name || "",
+      income: prev.income || tree.income[0]?.name || "",
+    }));
+  }, [tree]);
+
+  const run = async (fn: () => Promise<unknown>) => {
+    setBusy(true);
+    setActionError(null);
+    try {
+      await fn();
+      await refresh();
+    } catch (e) {
+      setActionError(
+        e instanceof ApiError ? e.message : "操作に失敗しました。"
+      );
+    } finally {
+      setBusy(false);
+    }
   };
 
   const list = tree[type];
@@ -82,69 +79,82 @@ export default function CategoriesPage() {
     setEdit(null);
   };
 
-  const removeParent = (name: string) => {
-    const next = list.filter((p) => p.name !== name);
-    const keep = sel[type] === name ? next[0]?.name ?? "" : sel[type];
-    commit({ ...tree, [type]: next }, { ...sel, [type]: keep });
-    setEdit(null);
+  const removeParent = (p: { id?: string; name: string }) => {
+    if (!p.id) return;
+    void run(async () => {
+      await deleteCategory(p.id!);
+      setSel((prev) => ({
+        ...prev,
+        [type]: prev[type] === p.name ? "" : prev[type],
+      }));
+      setEdit(null);
+    });
   };
 
-  const removeChild = (childName: string) => {
-    const next = list.map((p) =>
-      p.name === cur?.name ? { ...p, children: (p.children ?? []).filter((c) => c.name !== childName) } : p
-    );
-    commit({ ...tree, [type]: next });
+  const removeChild = (c: { id?: string }) => {
+    if (!c.id) return;
+    void run(() => deleteCategory(c.id!));
   };
 
   const saveEdit = () => {
     const name = editName.trim();
     if (!edit || !name) return;
-    const l = tree[type];
     if (edit.level === "parent") {
-      if (name !== edit.orig && l.some((p) => p.name === name)) return;
-      const next = l.map((p) => (p.name === edit.orig ? { ...p, name, icon: editIcon } : p));
-      commit(
-        { ...tree, [type]: next },
-        { ...sel, [type]: sel[type] === edit.orig ? name : sel[type] }
-      );
+      const target = list.find((p) => p.id === edit.id);
+      if (!target || (name !== edit.orig && list.some((p) => p.name === name))) {
+        setEdit(null);
+        return;
+      }
+      void run(async () => {
+        await updateCategory(edit.id, { name, icon: editIcon });
+        setSel((prev) => ({
+          ...prev,
+          [type]: prev[type] === edit.orig ? name : prev[type],
+        }));
+        setEdit(null);
+      });
+      return;
+    }
+    const child = (cur?.children ?? []).find((c) => c.id === edit.id);
+    if (!child || (name !== edit.orig && (cur?.children ?? []).some((c) => c.name === name && c.id !== edit.id))) {
       setEdit(null);
       return;
     }
-    const target = l.find((p) => p.name === sel[type]);
-    if (!target || (name !== edit.orig && (target.children ?? []).some((c) => c.name === name))) {
+    void run(async () => {
+      await updateCategory(edit.id, { name, icon: editIcon });
       setEdit(null);
-      return;
-    }
-    const next = l.map((p) =>
-      p.name === sel[type]
-        ? { ...p, children: (p.children ?? []).map((c) => (c.name === edit.orig ? { ...c, name, icon: editIcon } : c)) }
-        : p
-    );
-    commit({ ...tree, [type]: next });
-    setEdit(null);
+    });
   };
 
   const addParent = () => {
     const name = newParent.trim();
     if (!name || list.some((p) => p.name === name)) return;
-    commit(
-      { ...tree, [type]: [...list, { name, icon: newParentIcon, children: [] }] },
-      { ...sel, [type]: name }
-    );
-    setNewParent("");
-    setNewParentIcon("tag");
+    void run(async () => {
+      await createCategory({
+        type,
+        name,
+        icon: newParentIcon,
+        sort_order: list.length,
+      });
+      setSel((prev) => ({ ...prev, [type]: name }));
+      setNewParent("");
+      setNewParentIcon("tag");
+    });
   };
 
   const addChild = () => {
     const name = newChild.trim();
-    const target = list.find((p) => p.name === sel[type]);
-    if (!name || !target || (target.children ?? []).some((c) => c.name === name)) return;
-    const next = list.map((p) =>
-      p.name === sel[type] ? { ...p, children: [...(p.children ?? []), { name, icon: newChildIcon }] } : p
-    );
-    commit({ ...tree, [type]: next });
-    setNewChild("");
-    setNewChildIcon("tag");
+    if (!name || !cur?.id || (cur.children ?? []).some((c) => c.name === name)) return;
+    void run(async () => {
+      await createCategory({
+        type,
+        parent_id: cur.id,
+        name,
+        icon: newChildIcon,
+      });
+      setNewChild("");
+      setNewChildIcon("tag");
+    });
   };
 
   const iconPicker = (current: string, setIcon: (id: string) => void, ariaLabel: string) => (
@@ -187,7 +197,7 @@ export default function CategoriesPage() {
       <Input label="名前" value={editName} onChange={(e) => setEditName(e.target.value)} />
       {iconPicker(editIcon, setEditIcon, "アイコン")}
       <div style={{ display: "flex", gap: 8 }}>
-        <Button variant="primary" size="md" disabled={editName.trim() === ""} onClick={saveEdit}>
+        <Button variant="primary" size="md" disabled={editName.trim() === "" || busy} onClick={saveEdit}>
           保存
         </Button>
         <Button variant="ghost" size="md" onClick={() => setEdit(null)}>
@@ -196,6 +206,8 @@ export default function CategoriesPage() {
       </div>
     </div>
   );
+
+  const apiError = error ?? actionError;
 
   return (
     <>
@@ -206,9 +218,12 @@ export default function CategoriesPage() {
           <h1 style={{ margin: 0, fontSize: 28, lineHeight: 1.25 }}>カテゴリ設定</h1>
           <p style={{ margin: 0, maxWidth: 680, fontSize: 14, lineHeight: 1.7, color: "var(--text-body)" }}>
             名前とアイコンをつけて、大分類・小分類を自由に追加できます。記録の入力では、大分類 →
-            小分類の順に選べます。削除しても、過去の記録は消えません。
+            小分類の順に選べます。記録で使用中のカテゴリは削除できません。
           </p>
         </header>
+
+        {loading && <p style={{ margin: 0, fontSize: 14, color: "var(--text-muted)" }}>読み込み中…</p>}
+        {apiError && <p style={{ margin: 0, fontSize: 14, color: "var(--red-600)" }}>{apiError}</p>}
 
         <Tabs
           tabs={[
@@ -280,21 +295,23 @@ export default function CategoriesPage() {
                       <Button
                         variant="ghost"
                         size="sm"
+                        disabled={busy}
                         onClick={() => {
-                          setEdit({ level: "parent", orig: p.name });
+                          if (!p.id) return;
+                          setEdit({ level: "parent", id: p.id, orig: p.name });
                           setEditName(p.name);
                           setEditIcon(p.icon ?? "tag");
                         }}
                       >
                         編集
                       </Button>
-                      <Button variant="ghost" size="sm" onClick={() => removeParent(p.name)}>
+                      <Button variant="ghost" size="sm" disabled={busy} onClick={() => removeParent(p)}>
                         削除
                       </Button>
                     </div>
                   );
                 })}
-                {list.length === 0 && (
+                {!loading && list.length === 0 && (
                   <p style={{ margin: 0, padding: "12px 0", fontSize: 14, color: "var(--text-muted)" }}>
                     大分類がありません。下から追加してください。
                   </p>
@@ -310,7 +327,7 @@ export default function CategoriesPage() {
                   {iconPicker(newParentIcon, setNewParentIcon, "大分類のアイコン")}
                 </div>
                 <div>
-                  <Button variant="secondary" size="md" disabled={newParent.trim() === ""} onClick={addParent}>
+                  <Button variant="secondary" size="md" disabled={newParent.trim() === "" || busy} onClick={addParent}>
                     大分類を追加
                   </Button>
                 </div>
@@ -347,15 +364,17 @@ export default function CategoriesPage() {
                         <Button
                           variant="ghost"
                           size="sm"
+                          disabled={busy || !c.id}
                           onClick={() => {
-                            setEdit({ level: "child", orig: c.name });
+                            if (!c.id) return;
+                            setEdit({ level: "child", id: c.id, orig: c.name });
                             setEditName(c.name);
                             setEditIcon(c.icon ?? "tag");
                           }}
                         >
                           編集
                         </Button>
-                        <Button variant="ghost" size="sm" onClick={() => removeChild(c.name)}>
+                        <Button variant="ghost" size="sm" disabled={busy || !c.id} onClick={() => removeChild(c)}>
                           削除
                         </Button>
                       </span>
@@ -379,7 +398,7 @@ export default function CategoriesPage() {
                     {iconPicker(newChildIcon, setNewChildIcon, "小分類のアイコン")}
                   </div>
                   <div>
-                    <Button variant="secondary" size="md" disabled={newChild.trim() === ""} onClick={addChild}>
+                    <Button variant="secondary" size="md" disabled={newChild.trim() === "" || busy} onClick={addChild}>
                       小分類を追加
                     </Button>
                   </div>

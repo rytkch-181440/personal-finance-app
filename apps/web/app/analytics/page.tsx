@@ -1,21 +1,42 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useCategoryIcons } from "@/components/categories/category-icon";
 import { computeViewModel } from "@/lib/analysis/analysis-data";
 import { AnalysisSections, PeriodControls } from "@/components/analysis/analysis-sections";
+import { useAnalysisData } from "@/components/analysis/use-analysis-data";
+
+function currentMonthKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
 
 export default function AnalyticsPage() {
   const [unit, setUnit] = useState<"month" | "year">("month");
-  const [month, setMonth] = useState("2026-11");
-  const [year, setYear] = useState("2026");
+  const [month, setMonth] = useState(currentMonthKey);
+  const [year, setYear] = useState(() => String(new Date().getFullYear()));
   const [filter, setFilter] = useState("all");
-  const { kStored, kMap } = useCategoryIcons();
+  const { data, tree, kMap, loading, error } = useAnalysisData();
 
-  const vm = useMemo(
-    () => computeViewModel({ unit, month, year, filter, kMap, kStored }),
-    [unit, month, year, filter, kMap, kStored]
-  );
+  const vm = useMemo(() => {
+    if (!data || !tree) return null;
+    return computeViewModel({
+      unit,
+      month,
+      year,
+      filter,
+      kMap,
+      kStored: tree,
+      data,
+    });
+  }, [unit, month, year, filter, kMap, tree, data]);
+
+  if (loading || !vm) {
+    return (
+      <main className="flex min-w-0 flex-[999_1_520px] flex-col gap-5 px-7 py-6">
+        <p className="text-sm text-muted">{error ?? "読み込み中…"}</p>
+      </main>
+    );
+  }
 
   return (
     <main className="flex min-w-0 flex-[999_1_520px] flex-col gap-5 px-7 py-6">

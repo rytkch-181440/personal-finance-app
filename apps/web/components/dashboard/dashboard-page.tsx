@@ -7,25 +7,116 @@ import { Badge } from "@/components/ui/badge";
 import { Tag as FilterTag } from "@/components/ui/tag";
 import { Input } from "@/components/ui/input";
 import { Tabs } from "@/components/ui/tabs";
-import { useCategoryIcons } from "@/components/categories/category-icon";
+import { iconFor } from "@/components/categories/category-icon";
 import { computeViewModel } from "@/lib/analysis/analysis-data";
 import { AnalysisSections, PeriodControls } from "@/components/analysis/analysis-sections";
+import { useAnalysisData } from "@/components/analysis/use-analysis-data";
+import { createTransaction } from "@/lib/api/transactions";
+import type { EntryType } from "@/lib/api/types";
+
+const yen = (n: number) => "¥" + n.toLocaleString("ja-JP");
+const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
+
+function currentMonthKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function todayISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function shortDate(iso: string) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return `${m}/${d}(${WEEKDAYS[new Date(y, m - 1, d).getDay()]})`;
+}
 
 export function DashboardPage() {
   const [unit, setUnit] = useState<"month" | "year">("month");
-  const [month, setMonth] = useState("2026-11");
-  const [year, setYear] = useState("2026");
+  const [month, setMonth] = useState(currentMonthKey);
+  const [year, setYear] = useState(() => String(new Date().getFullYear()));
   const [filter, setFilter] = useState("all");
-  const [type, setType] = useState<"expense" | "income">("expense");
-  const [amount, setAmount] = useState("1280");
-  const [cat, setCat] = useState("食費");
+  const [type, setType] = useState<EntryType>("expense");
+  const [amount, setAmount] = useState("");
+  const [memo, setMemo] = useState("");
+  const [cat, setCat] = useState("");
   const [saved, setSaved] = useState(false);
-  const { kStored, kMap } = useCategoryIcons();
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const { data, tree, kMap, catInfo, recent, loading, error, reload } =
+    useAnalysisData();
 
-  const vm = useMemo(
-    () => computeViewModel({ unit, month, year, filter, kMap, kStored, type, cat }),
-    [unit, month, year, filter, kMap, kStored, type, cat]
-  );
+  const vm = useMemo(() => {
+    if (!data || !tree) return null;
+    return computeViewModel({
+      unit,
+      month,
+      year,
+      filter,
+      kMap,
+      kStored: tree,
+      type,
+      cat,
+      data,
+    });
+  }, [unit, month, year, filter, kMap, tree, type, cat, data]);
+
+  const firstCatOf = (t: EntryType) => tree?.[t]?.[0]?.name ?? "";
+  const effectiveCat = cat || firstCatOf(type);
+
+  const quickSave = async () => {
+    const parentNode =
+      tree?.[type]?.find((p) => p.name === effectiveCat) ?? tree?.[type]?.[0];
+    const childId = parentNode?.children?.[0]?.id;
+    if (!childId || amount === "") {
+      setSaveError("カテゴリまたは金額が不足しています。");
+      return;
+    }
+    setSaving(true);
+    setSaveError(null);
+    try {
+      await createTransaction({
+        category_id: childId,
+        occurred_on: todayISO(),
+        entry_type: type,
+        amount: Number(amount),
+        memo: memo || null,
+        source: "manual",
+      });
+      setAmount("");
+      setMemo("");
+      setSaved(true);
+      await reload();
+    } catch (e) {
+      setSaveError(e instanceof Error ? e.message : "記録に失敗しました。");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const recentRows = (recent ?? []).map((t) => {
+    const info = catInfo[t.category_id];
+    const leaf = info?.name ?? "";
+    const parentName = info?.parentName || leaf;
+    return {
+      id: t.id,
+      date: shortDate(t.occurred_on),
+      cat: parentName,
+      memo: t.memo || leaf,
+      Icon: iconFor(parentName, kMap),
+      amount: (t.entry_type === "income" ? "+" : "−") + yen(t.amount),
+      color: t.entry_type === "income" ? "var(--blue-600)" : "var(--text-heading)",
+    };
+  });
+
+  if (loading || !vm) {
+    return (
+      <main className="flex min-w-0 flex-[999_1_520px] flex-col gap-5 px-7 py-6">
+        <p className="text-sm text-muted">{error ?? "読み込み中…"}</p>
+      </main>
+    );
+  }
 
   return (
     <>
@@ -48,9 +139,9 @@ export function DashboardPage() {
         <section id="recent" aria-label="最近の記録">
           <Card eyebrow="RECENT" title="最近の記録">
             <div className="mt-2 flex flex-col">
-              {vm.recent.map((r, i) => (
+              {recentRows.map((r) => (
                 <div
-                  key={i}
+                  key={r.id}
                   className="grid min-h-12 grid-cols-[72px_130px_minmax(0,1fr)_auto] items-center gap-3 border-t border-border"
                 >
                   <span className="font-numeral text-[13px] text-muted">{r.date}</span>
@@ -67,6 +158,9 @@ export function DashboardPage() {
                   </span>
                 </div>
               ))}
+              {recentRows.length === 0 && (
+                <p className="py-3 text-sm text-muted">まだ記録がありません。</p>
+              )}
             </div>
           </Card>
         </section>
@@ -82,9 +176,11 @@ export function DashboardPage() {
               tabs={vm.quickTabs}
               value={type}
               onChange={(v) => {
-                setType(v as "expense" | "income");
-                setCat(v === "expense" ? "食費" : "給与");
+                const t = v as EntryType;
+                setType(t);
+                setCat("");
                 setSaved(false);
+                setSaveError(null);
               }}
             />
             <Input
@@ -100,10 +196,11 @@ export function DashboardPage() {
               {vm.quickCats.map((c) => (
                 <FilterTag
                   key={c.label}
-                  selected={c.selected}
+                  selected={c.label === effectiveCat}
                   onClick={() => {
                     setCat(c.label);
                     setSaved(false);
+                    setSaveError(null);
                   }}
                 >
                   <span className="inline-flex items-center gap-1.5">
@@ -113,22 +210,25 @@ export function DashboardPage() {
                 </FilterTag>
               ))}
             </div>
-            <Input label="メモ（任意）" placeholder="例: ランチ" />
+            <Input
+              label="メモ（任意）"
+              placeholder="例: ランチ"
+              value={memo}
+              onChange={(e) => setMemo(e.target.value)}
+            />
             <div className="flex items-center justify-between gap-2">
-              <FilterTag>今日 11/24(火)</FilterTag>
+              <FilterTag>{shortDate(todayISO())}の記録</FilterTag>
               {saved && <Badge tone="success">記録しました</Badge>}
+              {saveError && <Badge tone="danger">{saveError}</Badge>}
             </div>
             <Button
               variant="primary"
               size="lg"
-              disabled={amount === ""}
-              onClick={() => {
-                setAmount("");
-                setSaved(true);
-              }}
+              disabled={amount === "" || saving}
+              onClick={quickSave}
               className="w-full"
             >
-              {vm.saveLabel}
+              {saving ? "記録中…" : vm.saveLabel}
             </Button>
           </div>
         </Card>

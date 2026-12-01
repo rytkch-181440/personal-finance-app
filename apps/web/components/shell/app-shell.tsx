@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
+import { LogOut } from "lucide-react";
+import { getAccessToken, logout } from "@/lib/api/client";
 import {
   CalendarDays,
   ChartColumn,
@@ -32,11 +34,31 @@ function isActive(pathname: string, href: string) {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    if (pathname === "/login") {
+      setReady(true);
+      return;
+    }
+    if (!getAccessToken()) {
+      router.replace("/login");
+      return;
+    }
+    setReady(true);
+  }, [pathname, router]);
+
+  if (pathname === "/login") {
+    return <div className="flex min-h-dvh flex-1 flex-wrap items-start">{children}</div>;
+  }
+  if (!ready) return null;
+
   return (
     <div className="flex min-h-dvh items-start bg-page">
       <nav
         aria-label="メイン"
-        className="flex w-[220px] max-w-full shrink-0 flex-col gap-1 border-r border-border bg-card px-4 py-6"
+        className="flex w-[220px] max-w-full shrink-0 flex-col gap-1 self-stretch border-r border-border bg-card px-4 py-6"
       >
         <div className="px-3 pb-5 font-display text-[22px] font-extrabold text-heading">
           家計簿
@@ -60,6 +82,14 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
           );
         })}
+        <button
+          type="button"
+          onClick={logout}
+          className="mt-auto flex min-h-11 items-center gap-2.5 rounded-sm px-3 text-sm font-medium text-muted hover:bg-sunken"
+        >
+          <LogOut size={20} strokeWidth={2} aria-hidden="true" />
+          ログアウト
+        </button>
       </nav>
       <div className="flex min-w-0 flex-1 flex-wrap items-start">{children}</div>
     </div>

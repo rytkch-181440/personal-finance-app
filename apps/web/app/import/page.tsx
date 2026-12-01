@@ -8,7 +8,8 @@ import { Tag } from "@/components/ui/tag";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, type SelectOption } from "@/components/ui/select";
 import { Tabs } from "@/components/ui/tabs";
-import { CatIcon, loadStoredCats, KN, type StoredCats } from "@/components/categories/category-icon";
+import { CatIcon, buildKMap } from "@/components/categories/category-icon";
+import { useCategories } from "@/components/categories/use-categories";
 
 const yen = (n: number) => "¥" + n.toLocaleString("ja-JP");
 
@@ -31,20 +32,6 @@ const META: Record<Kind, { status: string; tone: "success" | "warning" | "info" 
   dup: { status: "重複の可能性", tone: "info" },
 };
 
-function toKMap(tree: StoredCats | null) {
-  const map: Record<string, string> = {};
-  if (tree)
-    (["expense", "income"] as const).forEach((k) =>
-      tree[k].forEach((p) => {
-        if (p.icon) map[p.name] = p.icon;
-        (p.children ?? []).forEach((c) => {
-          if (c.icon) map[c.name] = c.icon;
-        });
-      })
-    );
-  return map;
-}
-
 const STEPS = [
   { label: "ファイル選択", current: false },
   { label: "内容確認", current: true },
@@ -52,8 +39,8 @@ const STEPS = [
 ];
 
 export default function ImportPage() {
-  const [tree] = useState<StoredCats | null>(() => loadStoredCats());
-  const kMap = toKMap(tree);
+  const { tree } = useCategories();
+  const kMap = buildKMap(tree);
   const [filter, setFilter] = useState("all");
   const [rows, setRows] = useState<Row[]>(ROWS);
 

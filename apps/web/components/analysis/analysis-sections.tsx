@@ -211,7 +211,7 @@ export function AnalysisSections({
         </div>
 
         {vm.showDiff && (
-          <Card eyebrow="VS LAST MONTH" title="先月の同日との差（11/24時点）">
+          <Card eyebrow="VS LAST MONTH" title="先月との差">
             <div className="mt-3 flex flex-col">
               {vm.diffs.map((d) => {
                 const Icon = iconFor(d.label, kMap);

@@ -1,88 +1,49 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Select } from "@/components/ui/select";
-import { CatIcon, loadStoredCats, KN, type StoredCats } from "@/components/categories/category-icon";
+import { CatIcon } from "@/components/categories/category-icon";
+import { useCategories } from "@/components/categories/use-categories";
+import { listTransactions } from "@/lib/api/transactions";
+import type { Transaction } from "@/lib/api/types";
 
 const yen = (n: number) => "¥" + n.toLocaleString("ja-JP");
 const signed = (n: number) => (n < 0 ? "−" : "+") + yen(Math.abs(n));
-
-// [日, 種別(i=収入/e=支出), 大分類, 小分類(メモ兼用), 金額]
-const ENTRIES: [number, "i" | "e", string, string, number][] = [
-  [1, "e", "住居・光熱", "家賃", 82000],
-  [2, "e", "食費", "スーパー", 5860],
-  [3, "e", "日用品", "洗剤", 2480],
-  [4, "e", "食費", "ランチ", 1100],
-  [5, "e", "交通", "ICチャージ", 3000],
-  [5, "e", "通信", "スマホ", 5480],
-  [6, "e", "食費", "外食", 3480],
-  [7, "e", "衣服・美容", "衣類", 8500],
-  [7, "e", "通信", "インターネット", 3500],
-  [8, "e", "食費", "スーパー", 6120],
-  [8, "e", "娯楽", "本", 1800],
-  [9, "e", "食費", "カフェ", 640],
-  [10, "i", "給与", "11月分", 312400],
-  [10, "e", "日用品", "日用品", 3200],
-  [11, "e", "食費", "ランチ", 1250],
-  [12, "e", "住居・光熱", "電気", 7200],
-  [12, "e", "医療", "通院", 3200],
-  [13, "e", "食費", "スーパー", 4980],
-  [14, "e", "食費", "外食", 5200],
-  [14, "e", "交通", "タクシー", 2400],
-  [15, "e", "住居・光熱", "ガス", 4800],
-  [15, "e", "娯楽", "ゲーム", 4500],
-  [16, "e", "食費", "スーパー", 3900],
-  [16, "e", "日用品", "雑貨", 5100],
-  [17, "e", "食費", "ランチ", 980],
-  [17, "e", "その他", "ギフト", 6400],
-  [18, "i", "副収入", "原稿料", 18000],
-  [18, "e", "交通", "ICチャージ", 1400],
-  [18, "e", "衣服・美容", "美容院", 3000],
-  [19, "e", "食費", "カフェ", 560],
-  [19, "e", "娯楽", "動画配信", 1490],
-  [20, "e", "住居・光熱", "水道", 4000],
-  [20, "e", "娯楽", "イベント", 4510],
-  [21, "e", "食費", "スーパー", 4830],
-  [22, "e", "食費", "外食", 4000],
-  [22, "e", "交通", "ICチャージ", 3000],
-  [23, "e", "食費", "スーパー", 4320],
-  [23, "e", "娯楽", "映画", 2000],
-  [24, "e", "食費", "ランチ", 980],
-  [24, "e", "日用品", "ドラッグストア", 1860],
-];
-
 const NAMES = ["日", "月", "火", "水", "木", "金", "土"];
-const YEAR = 2026;
-const MONTH = 10; // 11月
-const FIRST = new Date(YEAR, MONTH, 1).getDay();
-const DAYS_IN_MONTH = new Date(YEAR, MONTH + 1, 0).getDate();
-const TODAY = 24;
 
-function totalsOf(day: number) {
-  return ENTRIES.filter((e) => e[0] === day).reduce(
-    (a, e) => {
-      if (e[1] === "i") a.inc += e[4];
-      else a.exp += e[4];
-      return a;
-    },
-    { inc: 0, exp: 0 }
-  );
+function currentMonth() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
-function toKMap(tree: StoredCats | null) {
-  const map: Record<string, string> = {};
-  if (tree)
-    (["expense", "income"] as const).forEach((k) =>
-      tree[k].forEach((p) => {
-        if (p.icon) map[p.name] = p.icon;
-        (p.children ?? []).forEach((c) => {
-          if (c.icon) map[c.name] = c.icon;
-        });
-      })
-    );
-  return map;
+function monthOptions(): { label: string; value: string }[] {
+  const now = new Date();
+  const opts: { label: string; value: string }[] = [];
+  for (let i = 0; i < 12; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const v = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    opts.push({ label: `${d.getFullYear()}年${d.getMonth() + 1}月`, value: v });
+  }
+  return opts;
 }
+
+function monthRange(month: string): { from: string; to: string } {
+  const [y, m] = month.split("-").map(Number);
+  const last = new Date(y, m, 0).getDate();
+  return {
+    from: `${month}-01`,
+    to: `${month}-${String(last).padStart(2, "0")}`,
+  };
+}
+
+type DayEntry = {
+  id: string;
+  isIncome: boolean;
+  parentName: string;
+  title: string;
+  amount: number;
+};
 
 type Cell =
   | { blank: true }
@@ -100,40 +61,116 @@ type Cell =
     };
 
 export default function CalendarPage() {
-  const [tree] = useState<StoredCats | null>(() => loadStoredCats());
-  const kMap = toKMap(tree);
-  const [day, setDay] = useState(TODAY);
+  const { catInfo, kMap, loading } = useCategories();
+  const [month, setMonth] = useState(currentMonth);
+  const [day, setDay] = useState<number | null>(null);
+  const [rows, setRows] = useState<Transaction[]>([]);
+  const [fetchError, setFetchError] = useState<string | null>(null);
+
+  const [yearStr, monthStr] = month.split("-");
+  const YEAR = Number(yearStr);
+  const MONTH_INDEX = Number(monthStr) - 1;
+  const FIRST = new Date(YEAR, MONTH_INDEX, 1).getDay();
+  const DAYS_IN_MONTH = new Date(YEAR, MONTH_INDEX + 1, 0).getDate();
+  const now = new Date();
+  const isCurrentMonth =
+    YEAR === now.getFullYear() && MONTH_INDEX === now.getMonth();
+  const TODAY = isCurrentMonth ? now.getDate() : null;
+  const selectedDay = day ?? TODAY ?? 1;
+
+  useEffect(() => {
+    setDay(null);
+  }, [month]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const { from, to } = monthRange(month);
+    listTransactions({ from, to })
+      .then((data) => {
+        if (!cancelled) {
+          setRows(data);
+          setFetchError(null);
+        }
+      })
+      .catch((e) => {
+        if (!cancelled)
+          setFetchError(e instanceof Error ? e.message : "取得に失敗しました。");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [month]);
+
+  const byDay = useMemo(() => {
+    const map = new Map<number, DayEntry[]>();
+    for (const t of rows) {
+      const d = Number(t.occurred_on.slice(8, 10));
+      const info = catInfo[t.category_id];
+      const entry: DayEntry = {
+        id: t.id,
+        isIncome: t.entry_type === "income",
+        parentName: info?.parentName || info?.name || "",
+        title: t.memo || info?.name || "",
+        amount: t.amount,
+      };
+      const list = map.get(d) ?? [];
+      list.push(entry);
+      map.set(d, list);
+    }
+    return map;
+  }, [rows, catInfo]);
+
+  const totalsOf = (d: number) =>
+    (byDay.get(d) ?? []).reduce(
+      (a, e) => {
+        if (e.isIncome) a.inc += e.amount;
+        else a.exp += e.amount;
+        return a;
+      },
+      { inc: 0, exp: 0 }
+    );
 
   const cells: Cell[] = [];
   for (let i = 0; i < FIRST; i++) cells.push({ blank: true });
   for (let d = 1; d <= DAYS_IN_MONTH; d++) {
     const t = totalsOf(d);
-    const sel = d === day;
+    const sel = d === selectedDay;
+    const isFuture = TODAY !== null && d > TODAY;
     cells.push({
       blank: false,
       n: d,
       inc: t.inc ? "+" + yen(t.inc) : "",
       exp: t.exp ? "−" + yen(t.exp) : "",
-      label: `11月${d}日 ${NAMES[(FIRST + d - 1) % 7]}曜日 収入${yen(t.inc)} 支出${yen(t.exp)}`,
+      label: `${MONTH_INDEX + 1}月${d}日 ${NAMES[(FIRST + d - 1) % 7]}曜日 収入${yen(t.inc)} 支出${yen(t.exp)}`,
       selected: sel,
-      bg: sel ? "var(--blue-100)" : d > TODAY ? "var(--surface-page)" : "var(--surface-card)",
+      bg: sel
+        ? "var(--blue-100)"
+        : isFuture
+          ? "var(--surface-page)"
+          : "var(--surface-card)",
       ring: sel ? "inset 0 0 0 2px var(--blue-600)" : "none",
       numBg: d === TODAY ? "var(--blue-600)" : "transparent",
-      numFg: d === TODAY ? "#ffffff" : d > TODAY ? "var(--text-muted)" : "var(--text-heading)",
+      numFg:
+        d === TODAY
+          ? "#ffffff"
+          : isFuture
+            ? "var(--text-muted)"
+            : "var(--text-heading)",
     });
   }
   while (cells.length % 7 !== 0) cells.push({ blank: true });
 
-  const all = ENTRIES.reduce(
+  const all = [...byDay.values()].flat().reduce(
     (a, e) => {
-      if (e[1] === "i") a.inc += e[4];
-      else a.exp += e[4];
+      if (e.isIncome) a.inc += e.amount;
+      else a.exp += e.amount;
       return a;
     },
     { inc: 0, exp: 0 }
   );
-  const dt = totalsOf(day);
-  const dayEntries = ENTRIES.filter((e) => e[0] === day);
+  const dt = totalsOf(selectedDay);
+  const dayEntries = byDay.get(selectedDay) ?? [];
+  const monthLabel = `${MONTH_INDEX + 1}月`;
 
   return (
     <>
@@ -144,15 +181,15 @@ export default function CalendarPage() {
           <h1 style={{ margin: 0, fontSize: 28, lineHeight: 1.25 }}>カレンダー</h1>
           <div style={{ width: 180 }}>
             <Select
-              options={[
-                { label: "2026年11月", value: "2026-11" },
-                { label: "2026年10月", value: "2026-10" },
-                { label: "2026年9月", value: "2026-09" },
-              ]}
-              defaultValue="2026-11"
+              aria-label="月"
+              options={monthOptions()}
+              value={month}
+              onChange={(e) => setMonth(e.target.value)}
             />
           </div>
         </header>
+
+        {fetchError && <p style={{ margin: 0, fontSize: 14, color: "var(--red-600)" }}>{fetchError}</p>}
 
         <section
           aria-label="今月のサマリー"
@@ -164,7 +201,7 @@ export default function CalendarPage() {
         </section>
 
         <section aria-label="月のカレンダー">
-          <Card eyebrow="2026.11" title="日別の収支">
+          <Card eyebrow={`${YEAR}.${String(MONTH_INDEX + 1).padStart(2, "0")}`} title="日別の収支">
             <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 12 }}>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 6 }}>
                 {NAMES.map((w) => (
@@ -235,7 +272,7 @@ export default function CalendarPage() {
         aria-label="選んだ日の明細"
         style={{ flex: "1 1 320px", maxWidth: 380, minWidth: 0, padding: "24px 28px 24px 0", boxSizing: "border-box" }}
       >
-        <Card eyebrow="DAY" title={`11/${day}(${NAMES[(FIRST + day - 1) % 7]})`}>
+        <Card eyebrow="DAY" title={`${monthLabel}${selectedDay}日(${NAMES[(FIRST + selectedDay - 1) % 7]})`}>
           <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: 12 }}>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 12 }}>
               {[
@@ -250,12 +287,11 @@ export default function CalendarPage() {
               ))}
             </div>
             <div style={{ display: "flex", flexDirection: "column" }}>
-              {dayEntries.map((e, i) => {
-                const isIncome = e[1] === "i";
-                const color = isIncome ? "var(--blue-700)" : "var(--text-heading)";
+              {dayEntries.map((e) => {
+                const color = e.isIncome ? "var(--blue-700)" : "var(--text-heading)";
                 return (
                   <div
-                    key={i}
+                    key={e.id}
                     style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, minHeight: 56, borderTop: "1px solid var(--border-default)" }}
                   >
                     <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
@@ -272,15 +308,15 @@ export default function CalendarPage() {
                           color: "var(--blue-700)",
                         }}
                       >
-                        <CatIcon name={e[2]} kMap={kMap} size={18} />
+                        <CatIcon name={e.parentName} kMap={kMap} size={18} />
                       </span>
                       <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-                        <span style={{ fontSize: 15, fontWeight: 500, color: "var(--text-heading)" }}>{e[3]}</span>
-                        <span style={{ fontSize: 12, color: "var(--text-muted)" }}>{e[2]}</span>
+                        <span style={{ fontSize: 15, fontWeight: 500, color: "var(--text-heading)" }}>{e.title}</span>
+                        <span style={{ fontSize: 12, color: "var(--text-muted)" }}>{e.parentName}</span>
                       </div>
                     </div>
                     <span style={{ fontFamily: "var(--font-numeral)", fontSize: 16, fontWeight: 600, color }}>
-                      {isIncome ? "+" : "−"}{yen(e[4])}
+                      {e.isIncome ? "+" : "−"}{yen(e.amount)}
                     </span>
                   </div>
                 );
@@ -291,7 +327,7 @@ export default function CalendarPage() {
                 </p>
               )}
             </div>
-            <a href="/entry" style={{ fontSize: 13, fontWeight: 500, color: "var(--brand-primary)", textDecoration: "none" }}>
+            <a href={`/entry?date=${month}-${String(selectedDay).padStart(2, "0")}`} style={{ fontSize: 13, fontWeight: 500, color: "var(--brand-primary)", textDecoration: "none" }}>
               この日に記録を追加
             </a>
           </div>
