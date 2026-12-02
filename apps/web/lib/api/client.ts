@@ -2,19 +2,49 @@ const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:8000"
 ).replace(/\/+$/, "");
 
-const TOKEN_KEY = "kakeibo.access_token";
+const ACCESS_TOKEN_KEY = "kakeibo.access_token";
+const REFRESH_TOKEN_KEY = "kakeibo.refresh_token";
+const EXPIRES_AT_KEY = "kakeibo.expires_at";
+
+// アクセストークン期限切れの30秒前からリフレッシュする
+const EXPIRY_BUFFER_MS = 30_000;
+
+interface TokenPayload {
+  access_token: string;
+  refresh_token: string;
+  token_type: string;
+  expires_in: number;
+}
 
 export function getAccessToken(): string | null {
   if (typeof window === "undefined") return null;
-  return window.localStorage.getItem(TOKEN_KEY);
+  return window.localStorage.getItem(ACCESS_TOKEN_KEY);
 }
 
-export function setAccessToken(token: string) {
-  window.localStorage.setItem(TOKEN_KEY, token);
+function getRefreshToken(): string | null {
+  if (typeof window === "undefined") return null;
+  return window.localStorage.getItem(REFRESH_TOKEN_KEY);
+}
+
+function getExpiresAt(): number {
+  if (typeof window === "undefined") return 0;
+  return Number(window.localStorage.getItem(EXPIRES_AT_KEY) ?? 0);
+}
+
+function saveTokens(payload: TokenPayload) {
+  window.localStorage.setItem(ACCESS_TOKEN_KEY, payload.access_token);
+  window.localStorage.setItem(REFRESH_TOKEN_KEY, payload.refresh_token);
+  window.localStorage.setItem(
+    EXPIRES_AT_KEY,
+    String(Date.now() + payload.expires_in * 1000)
+  );
 }
 
 export function clearAccessToken() {
-  window.localStorage.removeItem(TOKEN_KEY);
+  if (typeof window === "undefined") return;
+  window.localStorage.removeItem(ACCESS_TOKEN_KEY);
+  window.localStorage.removeItem(REFRESH_TOKEN_KEY);
+  window.localStorage.removeItem(EXPIRES_AT_KEY);
 }
 
 export class ApiError extends Error {
@@ -24,6 +54,12 @@ export class ApiError extends Error {
   ) {
     super(message);
     this.name = "ApiError";
+  }
+}
+
+function redirectToLogin() {
+  if (typeof window !== "undefined" && window.location.pathname !== "/login") {
+    window.location.href = "/login";
   }
 }
 
@@ -45,9 +81,44 @@ async function parseError(response: Response): Promise<ApiError> {
   return new ApiError(response.status, detail);
 }
 
-export async function apiFetch<T>(
+let refreshPromise: Promise<void> | null = null;
+
+async function refreshTokens(): Promise<void> {
+  const refreshToken = getRefreshToken();
+  if (!refreshToken) {
+    clearAccessToken();
+    redirectToLogin();
+    throw new ApiError(401, "認証が必要です。");
+  }
+  const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ refresh_token: refreshToken }),
+  });
+  if (!response.ok) {
+    clearAccessToken();
+    redirectToLogin();
+    throw new ApiError(401, "認証が必要です。");
+  }
+  saveTokens((await response.json()) as TokenPayload);
+}
+
+// 期限切れ間近ならリフレッシュ。並行リクエストは1回にまとめる
+function ensureFreshToken(): Promise<void> {
+  const expiresAt = getExpiresAt();
+  if (!expiresAt || Date.now() < expiresAt - EXPIRY_BUFFER_MS) {
+    return Promise.resolve();
+  }
+  refreshPromise ??= refreshTokens().finally(() => {
+    refreshPromise = null;
+  });
+  return refreshPromise;
+}
+
+async function doFetch<T>(
   path: string,
-  options: { method?: string; body?: unknown } = {}
+  options: { method?: string; body?: unknown },
+  retried: boolean
 ): Promise<T> {
   const token = getAccessToken();
   const headers: Record<string, string> = {};
@@ -60,11 +131,17 @@ export async function apiFetch<T>(
     body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
   });
 
+  if (response.status === 401 && !retried && getRefreshToken()) {
+    try {
+      await refreshTokens();
+    } catch {
+      throw new ApiError(401, "認証が必要です。");
+    }
+    return doFetch(path, options, true);
+  }
   if (response.status === 401) {
     clearAccessToken();
-    if (typeof window !== "undefined" && window.location.pathname !== "/login") {
-      window.location.href = "/login";
-    }
+    redirectToLogin();
     throw new ApiError(401, "認証が必要です。");
   }
   if (!response.ok) throw await parseError(response);
@@ -72,12 +149,21 @@ export async function apiFetch<T>(
   return (await response.json()) as T;
 }
 
+export async function apiFetch<T>(
+  path: string,
+  options: { method?: string; body?: unknown } = {}
+): Promise<T> {
+  // 認証系エンドポイントでは期限切れトークンのリフレッシュを行わない
+  if (!path.startsWith("/auth/")) await ensureFreshToken();
+  return doFetch(path, options, false);
+}
+
 export async function login(email: string, password: string): Promise<void> {
-  const payload = await apiFetch<{ access_token: string }>("/auth/token", {
+  const payload = await apiFetch<TokenPayload>("/auth/token", {
     method: "POST",
     body: { email, password },
   });
-  setAccessToken(payload.access_token);
+  saveTokens(payload);
 }
 
 export function logout() {

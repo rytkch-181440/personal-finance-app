@@ -17,6 +17,7 @@ from supabase import (
     ClientOptions,
     create_client,
 )
+from supabase_auth.types import Session
 
 load_dotenv()
 
@@ -51,8 +52,13 @@ class TokenRequest(BaseModel):
 
 class TokenResponse(BaseModel):
     access_token: str
+    refresh_token: str
     token_type: str
     expires_in: int
+
+
+class RefreshRequest(BaseModel):
+    refresh_token: str
 
 
 class CategoryCreate(BaseModel):
@@ -214,11 +220,54 @@ def get_access_token(credentials: TokenRequest) -> TokenResponse:
             )
 
         session = response.session
-        return TokenResponse(
-            access_token=session.access_token,
-            token_type=session.token_type,
-            expires_in=session.expires_in,
-        )
+        return _session_to_token_response(session)
+
+
+def _session_to_token_response(session: Session) -> TokenResponse:
+    return TokenResponse(
+        access_token=session.access_token,
+        refresh_token=session.refresh_token,
+        token_type=session.token_type,
+        expires_in=session.expires_in,
+    )
+
+
+@app.post("/auth/refresh", response_model=TokenResponse, tags=["authentication"])
+def refresh_access_token(credentials: RefreshRequest) -> TokenResponse:
+    with httpx.Client() as http_client:
+        supabase = _create_supabase_client(http_client)
+        try:
+            response = supabase.auth.refresh_session(credentials.refresh_token)
+        except AuthInvalidCredentialsError as error:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid refresh token",
+            ) from error
+        except AuthApiError as error:
+            if error.status in {
+                status.HTTP_400_BAD_REQUEST,
+                status.HTTP_401_UNAUTHORIZED,
+            }:
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Invalid refresh token",
+                ) from error
+            if error.status == status.HTTP_429_TOO_MANY_REQUESTS:
+                raise HTTPException(
+                    status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                    detail="Too many authentication attempts",
+                ) from error
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail="Supabase authentication failed",
+            ) from error
+
+        if response.session is None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Refresh did not return a session",
+            )
+        return _session_to_token_response(response.session)
 
 
 @app.get("/auth/me", tags=["authentication"])
