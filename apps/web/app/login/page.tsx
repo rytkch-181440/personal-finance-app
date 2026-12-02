@@ -33,7 +33,7 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-page px-6">
+    <main className="flex min-h-dvh w-full items-center justify-center bg-page px-6">
       <Card eyebrow="SIGN IN" title="ログイン" className="w-full max-w-sm">
         <form onSubmit={submit} className="mt-4 flex flex-col gap-4">
           <Input
