@@ -157,6 +157,42 @@ func TestListCategories(t *testing.T) {
 	}
 }
 
+func TestListCategoriesEmptyDoesNotSeed(t *testing.T) {
+	restCalls := 0
+	supabaseServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch r.URL.Path {
+		case "/auth/v1/user":
+			fmt.Fprint(w, `{"id":"user-1"}`)
+		case "/rest/v1/categories":
+			if r.Method != http.MethodGet {
+				t.Fatalf("unexpected method: %s", r.Method)
+			}
+			restCalls++
+			fmt.Fprint(w, `[]`)
+		default:
+			t.Fatalf("unexpected path: %s", r.URL.Path)
+		}
+	}))
+	defer supabaseServer.Close()
+
+	router := NewServer(testConfig(supabaseServer.URL)).Router()
+	w := performRequest(router, http.MethodGet, "/categories", "", map[string]string{"Authorization": "Bearer access-token"})
+	if w.Code != http.StatusOK {
+		t.Fatalf("unexpected status: %d body=%s", w.Code, w.Body.String())
+	}
+	if restCalls != 1 {
+		t.Fatalf("expected exactly one categories select, got %d", restCalls)
+	}
+	var payload []map[string]any
+	if err := json.Unmarshal(w.Body.Bytes(), &payload); err != nil {
+		t.Fatalf("invalid JSON: %v", err)
+	}
+	if len(payload) != 0 {
+		t.Fatalf("expected empty categories, got %#v", payload)
+	}
+}
+
 func TestCORSPreflight(t *testing.T) {
 	router := NewServer(testConfig("http://supabase.test")).Router()
 	w := performRequest(router, http.MethodOptions, "/categories", "", map[string]string{

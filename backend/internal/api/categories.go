@@ -11,60 +11,6 @@ import (
 	"be/internal/supabase"
 )
 
-type seedCategory struct {
-	entryType  string
-	parentName string
-	parentIcon string
-	children   []seedChildCategory
-}
-
-type seedChildCategory struct {
-	name string
-	icon string
-}
-
-var seedCategories = []seedCategory{
-	{entryType: "expense", parentName: "食費", parentIcon: "utensils", children: []seedChildCategory{
-		{name: "食料品", icon: "cart"}, {name: "外食", icon: "utensils"}, {name: "カフェ", icon: "coffee"}, {name: "惣菜・弁当", icon: "utensils"},
-	}},
-	{entryType: "expense", parentName: "日用品", parentIcon: "cart", children: []seedChildCategory{
-		{name: "消耗品", icon: "tag"}, {name: "洗剤・衛生用品", icon: "zap"}, {name: "雑貨", icon: "gift"},
-	}},
-	{entryType: "expense", parentName: "交通", parentIcon: "car", children: []seedChildCategory{
-		{name: "電車・バス", icon: "car"}, {name: "タクシー", icon: "car"}, {name: "ガソリン", icon: "zap"},
-	}},
-	{entryType: "expense", parentName: "住居・光熱", parentIcon: "house", children: []seedChildCategory{
-		{name: "家賃", icon: "house"}, {name: "電気", icon: "zap"}, {name: "ガス", icon: "zap"}, {name: "水道", icon: "zap"},
-	}},
-	{entryType: "expense", parentName: "通信", parentIcon: "phone", children: []seedChildCategory{
-		{name: "スマホ", icon: "phone"}, {name: "インターネット", icon: "phone"},
-	}},
-	{entryType: "expense", parentName: "娯楽", parentIcon: "game", children: []seedChildCategory{
-		{name: "映画・動画", icon: "game"}, {name: "本", icon: "book"}, {name: "ゲーム", icon: "game"},
-	}},
-	{entryType: "expense", parentName: "衣服・美容", parentIcon: "shirt", children: []seedChildCategory{
-		{name: "衣類", icon: "shirt"}, {name: "美容院", icon: "heart"},
-	}},
-	{entryType: "expense", parentName: "医療", parentIcon: "heart", children: []seedChildCategory{
-		{name: "通院", icon: "heart"}, {name: "薬", icon: "heart"},
-	}},
-	{entryType: "expense", parentName: "その他", parentIcon: "dots", children: []seedChildCategory{
-		{name: "その他", icon: "dots"},
-	}},
-	{entryType: "income", parentName: "給与", parentIcon: "banknote", children: []seedChildCategory{
-		{name: "本給", icon: "banknote"}, {name: "賞与", icon: "gift"},
-	}},
-	{entryType: "income", parentName: "副収入", parentIcon: "wallet", children: []seedChildCategory{
-		{name: "その他", icon: "dots"},
-	}},
-	{entryType: "income", parentName: "お小遣い", parentIcon: "gift", children: []seedChildCategory{
-		{name: "その他", icon: "dots"},
-	}},
-	{entryType: "income", parentName: "その他", parentIcon: "dots", children: []seedChildCategory{
-		{name: "その他", icon: "dots"},
-	}},
-}
-
 func (s *Server) getCategories(c *gin.Context) {
 	auth, ok := authenticated(c)
 	if !ok {
@@ -77,17 +23,6 @@ func (s *Server) getCategories(c *gin.Context) {
 		internalError(c)
 		return
 	}
-	if len(rows) == 0 {
-		if err := s.seedDefaultCategories(c, auth); err != nil {
-			abortWithDetail(c, http.StatusInternalServerError, "Failed to seed default categories")
-			return
-		}
-		rows, err = s.listCategories(c, auth)
-		if err != nil {
-			internalError(c)
-			return
-		}
-	}
 	c.JSON(http.StatusOK, rows)
 }
 
@@ -96,63 +31,6 @@ func (s *Server) listCategories(c *gin.Context, auth authContext) ([]map[string]
 	filters.Set("user_id", "eq."+auth.UserID)
 	filters.Set("order", "sort_order.asc,name.asc")
 	return s.supabase.Select(c.Request.Context(), "categories", "*", filters, auth.AccessToken)
-}
-
-func (s *Server) seedDefaultCategories(c *gin.Context, auth authContext) error {
-	parentRows := make([]map[string]any, 0, len(seedCategories))
-	childRows := make([]map[string]any, 0)
-
-	for sortOrder, category := range seedCategories {
-		parentRows = append(parentRows, map[string]any{
-			"user_id":    auth.UserID,
-			"type":       category.entryType,
-			"parent_id":  nil,
-			"name":       category.parentName,
-			"icon":       category.parentIcon,
-			"sort_order": sortOrder,
-		})
-		for _, child := range category.children {
-			childRows = append(childRows, map[string]any{
-				"user_id":     auth.UserID,
-				"type":        category.entryType,
-				"name":        child.name,
-				"icon":        child.icon,
-				"sort_order":  0,
-				"parent_name": category.parentName,
-				"parent_type": category.entryType,
-			})
-		}
-	}
-
-	insertedParents, err := s.supabase.Insert(c.Request.Context(), "categories", parentRows, auth.AccessToken)
-	if err != nil {
-		return err
-	}
-	parentIDs := make(map[string]string, len(insertedParents))
-	for _, parent := range insertedParents {
-		parentType, _ := parent["type"].(string)
-		parentName, _ := parent["name"].(string)
-		parentID, _ := parent["id"].(string)
-		parentIDs[parentType+"\x00"+parentName] = parentID
-	}
-
-	resolvedChildren := make([]map[string]any, 0, len(childRows))
-	for _, child := range childRows {
-		parentName, _ := child["parent_name"].(string)
-		parentType, _ := child["parent_type"].(string)
-		parentID := parentIDs[parentType+"\x00"+parentName]
-		delete(child, "parent_name")
-		delete(child, "parent_type")
-		child["parent_id"] = parentID
-		resolvedChildren = append(resolvedChildren, child)
-	}
-	if len(resolvedChildren) > 0 {
-		_, err = s.supabase.Insert(c.Request.Context(), "categories", resolvedChildren, auth.AccessToken)
-		if err != nil {
-			return err
-		}
-	}
-	return nil
 }
 
 func (s *Server) createCategory(c *gin.Context) {
