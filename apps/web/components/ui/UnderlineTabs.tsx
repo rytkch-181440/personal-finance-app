@@ -3,15 +3,15 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-export type TabItem = { label: ReactNode; value: string };
+export type UnderlineTabItem = { label: ReactNode; value: string };
 
-export function Tabs({
+export function UnderlineTabs({
   tabs,
   value,
   onChange,
   className,
 }: {
-  tabs: TabItem[];
+  tabs: UnderlineTabItem[];
   value: string;
   onChange?: (value: string) => void;
   className?: string;

@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { SectionCard } from "@/components/ui/SectionCard";
+import { ActionButton } from "@/components/ui/ActionButton";
+import { FormInput } from "@/components/ui/FormInput";
 import { ApiError, login } from "@/lib/api/client";
 
 export default function LoginPage() {
@@ -34,9 +34,9 @@ export default function LoginPage() {
 
   return (
     <main className="flex min-h-dvh w-full items-center justify-center bg-page px-6">
-      <Card eyebrow="SIGN IN" title="ログイン" className="w-full max-w-sm">
+      <SectionCard eyebrow="SIGN IN" title="ログイン" className="w-full max-w-sm">
         <form onSubmit={submit} className="mt-4 flex flex-col gap-4">
-          <Input
+          <FormInput
             label="メールアドレス"
             type="email"
             required
@@ -44,7 +44,7 @@ export default function LoginPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
-          <Input
+          <FormInput
             label="パスワード"
             type="password"
             required
@@ -53,11 +53,11 @@ export default function LoginPage() {
             onChange={(e) => setPassword(e.target.value)}
           />
           {error && <p className="text-sm text-danger">{error}</p>}
-          <Button variant="primary" size="lg" type="submit" disabled={busy}>
+          <ActionButton variant="primary" size="lg" type="submit" disabled={busy}>
             {busy ? "ログイン中…" : "ログイン"}
-          </Button>
+          </ActionButton>
         </form>
-      </Card>
+      </SectionCard>
     </main>
   );
 }

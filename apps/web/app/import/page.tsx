@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Tag } from "@/components/ui/tag";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Select, type SelectOption } from "@/components/ui/select";
-import { Tabs } from "@/components/ui/tabs";
+import { SectionCard } from "@/components/ui/SectionCard";
+import { ActionButton } from "@/components/ui/ActionButton";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { SelectableTag } from "@/components/ui/SelectableTag";
+import { LabeledCheckbox } from "@/components/ui/LabeledCheckbox";
+import { FormSelect, type FormSelectOption } from "@/components/ui/FormSelect";
+import { UnderlineTabs } from "@/components/ui/UnderlineTabs";
 import { CatIcon, buildKMap } from "@/components/categories/category-icon";
 import { useCategories } from "@/components/categories/use-categories";
 
@@ -44,7 +44,7 @@ export default function ImportPage() {
   const [filter, setFilter] = useState("all");
   const [rows, setRows] = useState<Row[]>(ROWS);
 
-  const categories: SelectOption[] = [
+  const categories: FormSelectOption[] = [
     { label: "選んでください", value: "" },
     ...(tree?.expense ?? [
       { name: "食費", children: [] },
@@ -59,7 +59,7 @@ export default function ImportPage() {
     ]).map((p) => ({ label: p.name, value: p.name })),
   ];
 
-  const formats: SelectOption[] = [
+  const formats: FormSelectOption[] = [
     { label: "自動で判定（おすすめ）", value: "auto" },
     { label: "汎用CSV（日付・店名・金額）", value: "generic" },
   ];
@@ -93,7 +93,7 @@ export default function ImportPage() {
           </ol>
         </header>
 
-        <Tabs
+        <UnderlineTabs
           tabs={[
             { label: "すべて 48", value: "all" },
             { label: "要確認 2", value: "check" },
@@ -104,7 +104,7 @@ export default function ImportPage() {
         />
 
         <section aria-label="読み込んだ明細">
-          <Card flat>
+          <SectionCard flat>
             <div style={{ display: "flex", flexDirection: "column", overflowX: "auto" }}>
               <div
                 style={{
@@ -140,7 +140,7 @@ export default function ImportPage() {
                       borderTop: "1px solid var(--border-default)",
                     }}
                   >
-                    <Checkbox
+                    <LabeledCheckbox
                       label={r.store}
                       checked={r.checked}
                       onChange={(v) => setRows((prev) => prev.map((x, j) => (j === i ? { ...x, checked: v } : x)))}
@@ -148,7 +148,7 @@ export default function ImportPage() {
                     <span style={{ fontFamily: "var(--font-numeral)", fontSize: 13, color: "var(--text-muted)" }}>{r.date}</span>
                     <div>
                       {r.kind === "check" ? (
-                        <Select
+                        <FormSelect
                           options={categories}
                           defaultValue=""
                           onChange={(e) =>
@@ -156,16 +156,16 @@ export default function ImportPage() {
                           }
                         />
                       ) : (
-                        <Tag>
+                        <SelectableTag>
                           <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                             <CatIcon name={r.cat} kMap={kMap} size={16} />
                             {r.cat}
                           </span>
-                        </Tag>
+                        </SelectableTag>
                       )}
                     </div>
                     <div>
-                      <Badge tone={m.tone}>{m.status}</Badge>
+                      <StatusBadge tone={m.tone}>{m.status}</StatusBadge>
                     </div>
                     <span style={{ textAlign: "right", fontFamily: "var(--font-numeral)", fontSize: 16, fontWeight: 600, color: "var(--text-heading)" }}>
                       {yen(r.amt)}
@@ -184,12 +184,12 @@ export default function ImportPage() {
                 }}
               >
                 <span style={{ fontSize: 14, color: "var(--text-body)" }}>ほか 39件</span>
-                <Button variant="ghost" size="sm">
+                <ActionButton variant="ghost" size="sm">
                   すべて表示
-                </Button>
+                </ActionButton>
               </div>
             </div>
-          </Card>
+          </SectionCard>
           <p style={{ margin: "8px 4px 0", fontSize: 12, lineHeight: 1.5, color: "var(--text-muted)" }}>
             カテゴリをクリックすると変更できます。チェックを入れた明細だけを取り込みます。
           </p>
@@ -200,19 +200,19 @@ export default function ImportPage() {
         aria-label="取り込みの概要"
         style={{ flex: "1 1 320px", maxWidth: 380, minWidth: 0, padding: "24px 28px 24px 0", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 16 }}
       >
-        <Card eyebrow="FILE" title="meisai_202611.csv">
+        <SectionCard eyebrow="FILE" title="meisai_202611.csv">
           <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 12 }}>
             <span style={{ fontSize: 14, color: "var(--text-body)" }}>48件を読み込みました</span>
-            <Select label="カード会社の形式" options={formats} defaultValue="auto" />
+            <FormSelect label="カード会社の形式" options={formats} defaultValue="auto" />
             <div>
-              <Button variant="secondary" size="sm">
+              <ActionButton variant="secondary" size="sm">
                 ファイルを差し替える
-              </Button>
+              </ActionButton>
             </div>
           </div>
-        </Card>
+        </SectionCard>
 
-        <Card eyebrow="SUMMARY" title="43件を取り込みます">
+        <SectionCard eyebrow="SUMMARY" title="43件を取り込みます">
           <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: 12 }}>
             <div style={{ display: "flex", flexDirection: "column" }}>
               {[
@@ -221,19 +221,19 @@ export default function ImportPage() {
                 { badge: "重複の可能性（除外）", tone: "info" as const, count: "5件" },
               ].map((s) => (
                 <div key={s.badge} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", minHeight: 40, borderTop: "1px solid var(--border-default)" }}>
-                  <Badge tone={s.tone}>{s.badge}</Badge>
+                  <StatusBadge tone={s.tone}>{s.badge}</StatusBadge>
                   <span style={{ fontFamily: "var(--font-numeral)", fontSize: 16, fontWeight: 600, color: "var(--text-heading)" }}>{s.count}</span>
                 </div>
               ))}
             </div>
-            <Button variant="primary" size="lg" className="w-full">
+            <ActionButton variant="primary" size="lg" className="w-full">
               43件を取り込む
-            </Button>
+            </ActionButton>
             <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: "var(--text-muted)" }}>
               カテゴリ未選択の明細は「未分類」として取り込みます。
             </p>
           </div>
-        </Card>
+        </SectionCard>
       </aside>
     </>
   );

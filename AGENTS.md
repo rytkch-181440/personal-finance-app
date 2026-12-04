@@ -183,7 +183,7 @@ PC版UIは、`design/` に展開したデザインモックを忠実に再現す
 apps/web/
   app/            # App Router。ルート定義と画面固有の実装をコロケーションする
   components/
-    ui/           # デザインプリミティブ（Card / Button / Badge / Tag / Input / Select / Checkbox / Tabs）
+    ui/           # デザインプリミティブ（SectionCard / ActionButton / StatusBadge / SelectableTag / FormInput / FormSelect / LabeledCheckbox / UnderlineTabs）
     shell/        # アプリ全体の骨格（サイドバー等のレイアウト）
     <domain>/     # 2画面以上で共有するUI（analysis, categories, dashboard など）
   lib/
@@ -195,4 +195,5 @@ apps/web/
 - 画面専用のコンポーネントやAPIクライアントは、そのルートの `app/<route>/` 配下に置く（例: `app/categories/api.ts`）。
 - 2画面以上で共有するUIは `components/<domain>/`、共有するロジックは `lib/<domain>/` に置く。
 - `components/ui/` には汎用プリミティブのみを置き、ドメイン固有のコンポーネントは置かない。
+- `components/ui/` のコンポーネントファイルは UpperCamelCase とし、ファイル名と export するコンポーネント名を一致させる。用途が分かる名前を付ける。
 - Atomic Design や features/ 構成は採用しない。上記の「UIは components、ロジックは lib、画面は app」のレイヤー分けを基本とする。

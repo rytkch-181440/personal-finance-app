@@ -1,16 +1,16 @@
 import type { ReactNode, SelectHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
-export type SelectOption = { label: string; value: string };
+export type FormSelectOption = { label: string; value: string };
 
-export function Select({
+export function FormSelect({
   label,
   options = [],
   className,
   ...props
 }: SelectHTMLAttributes<HTMLSelectElement> & {
   label?: ReactNode;
-  options?: SelectOption[];
+  options?: FormSelectOption[];
 }) {
   return (
     <label className={cn("flex w-full flex-col gap-1.5 font-body", className)}>

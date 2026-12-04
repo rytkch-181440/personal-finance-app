@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Card } from "@/components/ui/card";
-import { Select } from "@/components/ui/select";
+import { SectionCard } from "@/components/ui/SectionCard";
+import { FormSelect } from "@/components/ui/FormSelect";
 import { CatIcon } from "@/components/categories/category-icon";
 import { useCategories } from "@/components/categories/use-categories";
 import { listTransactions } from "@/lib/api/transactions";
@@ -180,7 +180,7 @@ export default function CalendarPage() {
         <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
           <h1 style={{ margin: 0, fontSize: 28, lineHeight: 1.25 }}>カレンダー</h1>
           <div style={{ width: 180 }}>
-            <Select
+            <FormSelect
               aria-label="月"
               options={monthOptions()}
               value={month}
@@ -195,13 +195,13 @@ export default function CalendarPage() {
           aria-label="今月のサマリー"
           style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(150px, 100%), 1fr))", gap: 16 }}
         >
-          <Card eyebrow="収入" title={yen(all.inc)} />
-          <Card eyebrow="支出" title={yen(all.exp)} />
-          <Card eyebrow="収支" title={signed(all.inc - all.exp)} />
+          <SectionCard eyebrow="収入" title={yen(all.inc)} />
+          <SectionCard eyebrow="支出" title={yen(all.exp)} />
+          <SectionCard eyebrow="収支" title={signed(all.inc - all.exp)} />
         </section>
 
         <section aria-label="月のカレンダー">
-          <Card eyebrow={`${YEAR}.${String(MONTH_INDEX + 1).padStart(2, "0")}`} title="日別の収支">
+          <SectionCard eyebrow={`${YEAR}.${String(MONTH_INDEX + 1).padStart(2, "0")}`} title="日別の収支">
             <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 12 }}>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 6 }}>
                 {NAMES.map((w) => (
@@ -264,7 +264,7 @@ export default function CalendarPage() {
                 青い数字が収入、黒い数字が支出です。日付を選ぶと、右に明細が表示されます。
               </p>
             </div>
-          </Card>
+          </SectionCard>
         </section>
       </main>
 
@@ -272,7 +272,7 @@ export default function CalendarPage() {
         aria-label="選んだ日の明細"
         style={{ flex: "1 1 320px", maxWidth: 380, minWidth: 0, padding: "24px 28px 24px 0", boxSizing: "border-box" }}
       >
-        <Card eyebrow="DAY" title={`${monthLabel}${selectedDay}日(${NAMES[(FIRST + selectedDay - 1) % 7]})`}>
+        <SectionCard eyebrow="DAY" title={`${monthLabel}${selectedDay}日(${NAMES[(FIRST + selectedDay - 1) % 7]})`}>
           <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: 12 }}>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 12 }}>
               {[
@@ -331,7 +331,7 @@ export default function CalendarPage() {
               この日に記録を追加
             </a>
           </div>
-        </Card>
+        </SectionCard>
       </aside>
     </>
   );

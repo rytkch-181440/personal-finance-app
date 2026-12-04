@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Card } from "@/components/ui/card";
-import { Select } from "@/components/ui/select";
-import { Tabs } from "@/components/ui/tabs";
+import { SectionCard } from "@/components/ui/SectionCard";
+import { FormSelect } from "@/components/ui/FormSelect";
+import { UnderlineTabs } from "@/components/ui/UnderlineTabs";
 import { CatIcon } from "@/components/categories/category-icon";
 import { useCategories } from "@/components/categories/use-categories";
 import { listTransactions } from "@/lib/api/transactions";
@@ -132,7 +132,7 @@ export default function HistoryPage() {
         <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
           <h1 style={{ margin: 0, fontSize: 28, lineHeight: 1.25 }}>履歴</h1>
           <div style={{ width: 200 }}>
-            <Select
+            <FormSelect
               aria-label="月"
               options={monthOptions()}
               value={month}
@@ -147,16 +147,16 @@ export default function HistoryPage() {
           aria-label="今月のサマリー"
           style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(180px, 100%), 1fr))", gap: 16 }}
         >
-          <Card eyebrow={`${monthLabel}の収入`} title={yen(summary.inc)} />
-          <Card eyebrow={`${monthLabel}の支出`} title={yen(summary.exp)} />
-          <Card
+          <SectionCard eyebrow={`${monthLabel}の収入`} title={yen(summary.inc)} />
+          <SectionCard eyebrow={`${monthLabel}の支出`} title={yen(summary.exp)} />
+          <SectionCard
             eyebrow={`${monthLabel}の収支`}
             title={(summary.net < 0 ? "−" : "+") + yen(summary.net)}
           />
         </section>
 
         <div style={{ width: 320, maxWidth: "100%" }}>
-          <Tabs
+          <UnderlineTabs
             tabs={[
               { label: "すべて", value: "all" },
               { label: "支出", value: "expense" },
@@ -181,7 +181,7 @@ export default function HistoryPage() {
                   {g.total}
                 </span>
               </div>
-              <Card flat>
+              <SectionCard flat>
                 <div style={{ display: "flex", flexDirection: "column" }}>
                   {g.rows.map((r) => {
                     const color = r.type === "income" ? "var(--blue-600)" : "var(--text-heading)";
@@ -218,7 +218,7 @@ export default function HistoryPage() {
                     );
                   })}
                 </div>
-              </Card>
+              </SectionCard>
             </div>
           ))}
           {!loading && groups.length === 0 && (

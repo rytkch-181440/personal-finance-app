@@ -17,7 +17,7 @@ const sizeClass: Record<Size, string> = {
   lg: "px-8 py-4 text-lg",
 };
 
-export function Button({
+export function ActionButton({
   variant = "primary",
   size = "md",
   className,

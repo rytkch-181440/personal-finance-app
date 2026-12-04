@@ -1,12 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Tag as FilterTag } from "@/components/ui/tag";
-import { Input } from "@/components/ui/input";
-import { Tabs } from "@/components/ui/tabs";
+import { SectionCard } from "@/components/ui/SectionCard";
+import { ActionButton } from "@/components/ui/ActionButton";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { SelectableTag } from "@/components/ui/SelectableTag";
+import { FormInput } from "@/components/ui/FormInput";
+import { UnderlineTabs } from "@/components/ui/UnderlineTabs";
 import { iconFor } from "@/components/categories/category-icon";
 import { computeViewModel } from "@/lib/analysis/analysis-data";
 import { AnalysisSections, PeriodControls } from "@/components/analysis/analysis-sections";
@@ -137,7 +137,7 @@ export function DashboardPage() {
         <AnalysisSections vm={vm} kMap={kMap} onFilterChange={setFilter} />
 
         <section id="recent" aria-label="最近の記録">
-          <Card eyebrow="RECENT" title="最近の記録">
+          <SectionCard eyebrow="RECENT" title="最近の記録">
             <div className="mt-2 flex flex-col">
               {recentRows.map((r) => (
                 <div
@@ -162,7 +162,7 @@ export function DashboardPage() {
                 <p className="py-3 text-sm text-muted">まだ記録がありません。</p>
               )}
             </div>
-          </Card>
+          </SectionCard>
         </section>
       </main>
 
@@ -170,9 +170,9 @@ export function DashboardPage() {
         aria-label="かんたん記録"
         className="w-full min-w-0 max-w-[380px] flex-1 basis-80 px-7 pb-6 pt-6 pr-7"
       >
-        <Card eyebrow="QUICK ENTRY" title="かんたん記録">
+        <SectionCard eyebrow="QUICK ENTRY" title="かんたん記録">
           <div className="mt-3 flex flex-col gap-4">
-            <Tabs
+            <UnderlineTabs
               tabs={vm.quickTabs}
               value={type}
               onChange={(v) => {
@@ -183,7 +183,7 @@ export function DashboardPage() {
                 setSaveError(null);
               }}
             />
-            <Input
+            <FormInput
               label="金額（円）"
               placeholder="0"
               inputMode="numeric"
@@ -194,7 +194,7 @@ export function DashboardPage() {
             />
             <div className="flex flex-wrap gap-2">
               {vm.quickCats.map((c) => (
-                <FilterTag
+                <SelectableTag
                   key={c.label}
                   selected={c.label === effectiveCat}
                   onClick={() => {
@@ -207,21 +207,21 @@ export function DashboardPage() {
                     <c.Icon size={16} aria-hidden="true" />
                     {c.label}
                   </span>
-                </FilterTag>
+                </SelectableTag>
               ))}
             </div>
-            <Input
+            <FormInput
               label="メモ（任意）"
               placeholder="例: ランチ"
               value={memo}
               onChange={(e) => setMemo(e.target.value)}
             />
             <div className="flex items-center justify-between gap-2">
-              <FilterTag>{shortDate(todayISO())}の記録</FilterTag>
-              {saved && <Badge tone="success">記録しました</Badge>}
-              {saveError && <Badge tone="danger">{saveError}</Badge>}
+              <SelectableTag>{shortDate(todayISO())}の記録</SelectableTag>
+              {saved && <StatusBadge tone="success">記録しました</StatusBadge>}
+              {saveError && <StatusBadge tone="danger">{saveError}</StatusBadge>}
             </div>
-            <Button
+            <ActionButton
               variant="primary"
               size="lg"
               disabled={amount === "" || saving}
@@ -229,9 +229,9 @@ export function DashboardPage() {
               className="w-full"
             >
               {saving ? "記録中…" : vm.saveLabel}
-            </Button>
+            </ActionButton>
           </div>
-        </Card>
+        </SectionCard>
       </aside>
     </>
   );

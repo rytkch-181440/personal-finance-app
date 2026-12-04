@@ -3,7 +3,7 @@
 import { useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-export function Input({
+export function FormInput({
   label,
   error,
   className,

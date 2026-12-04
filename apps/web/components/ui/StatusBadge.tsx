@@ -11,7 +11,7 @@ const toneClass: Record<Tone, string> = {
   energy: "bg-teal-100 text-teal-600",
 };
 
-export function Badge({
+export function StatusBadge({
   tone = "info",
   className,
   children,

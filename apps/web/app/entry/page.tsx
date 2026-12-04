@@ -1,12 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Tabs } from "@/components/ui/tabs";
-import { Tag } from "@/components/ui/tag";
+import { SectionCard } from "@/components/ui/SectionCard";
+import { ActionButton } from "@/components/ui/ActionButton";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { FormInput } from "@/components/ui/FormInput";
+import { UnderlineTabs } from "@/components/ui/UnderlineTabs";
+import { SelectableTag } from "@/components/ui/SelectableTag";
 import {
   CatIcon,
   type CatParent,
@@ -153,12 +153,12 @@ export default function EntryPage() {
       >
       <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
           <h1 style={{ margin: 0, fontSize: 28, lineHeight: 1.25 }}>記録を追加</h1>
-          <Badge tone="info">{todayLabel()}</Badge>
+          <StatusBadge tone="info">{todayLabel()}</StatusBadge>
         </header>
 
-        <Card eyebrow="NEW ENTRY" title="金額とカテゴリを選ぶだけ">
+        <SectionCard eyebrow="NEW ENTRY" title="金額とカテゴリを選ぶだけ">
           <div style={{ display: "flex", flexDirection: "column", gap: 20, marginTop: 12 }}>
-            <Tabs
+            <UnderlineTabs
               tabs={[
                 { label: "支出", value: "expense" },
                 { label: "収入", value: "income" },
@@ -174,15 +174,15 @@ export default function EntryPage() {
                 gap: 16,
               }}
             >
-              <Input
+              <FormInput
                 label="金額（円）"
                 placeholder="0"
                 inputMode="numeric"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value.replace(/[^0-9]/g, "").slice(0, 8))}
               />
-              <Input label="日付" type="date" value={date} onChange={(e) => { setDate(e.target.value); setSaved(false); }} />
-              <Input
+              <FormInput label="日付" type="date" value={date} onChange={(e) => { setDate(e.target.value); setSaved(false); }} />
+              <FormInput
                 label="メモ（任意）"
                 placeholder="例: ランチ"
                 value={memo}
@@ -202,7 +202,7 @@ export default function EntryPage() {
                 <span style={{ fontSize: 12, letterSpacing: "var(--ls-wide)", color: "var(--text-muted)" }}>大分類</span>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                   {list.map((p) => (
-                    <Tag
+                    <SelectableTag
                       key={p.name}
                       selected={p.name === cur.name}
                       onClick={() => selectParent(p.name)}
@@ -211,7 +211,7 @@ export default function EntryPage() {
                         <CatIcon name={p.name} kMap={kMap} size={16} />
                         {p.name}
                       </span>
-                    </Tag>
+                    </SelectableTag>
                   ))}
                 </div>
               </div>
@@ -226,7 +226,7 @@ export default function EntryPage() {
                     const ci = typeof c === "string" ? undefined : c.icon;
                     const cid = typeof c === "string" ? undefined : c.id;
                     return (
-                      <Tag
+                      <SelectableTag
                         key={cn}
                         selected={child === cn}
                         onClick={() => selectChild(cn, cid)}
@@ -235,7 +235,7 @@ export default function EntryPage() {
                           <CatIcon name={cn} kMap={{ [cn]: ci ?? "", ...kMap }} size={16} />
                           {cn}
                         </span>
-                      </Tag>
+                      </SelectableTag>
                     );
                   })}
                   {(cur.children ?? []).length === 0 && (
@@ -257,20 +257,20 @@ export default function EntryPage() {
             >
               <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                 <span style={{ fontSize: 13, color: "var(--text-muted)" }}>選択中</span>
-                <Badge tone="info">{path}</Badge>
-                {saved && <Badge tone="success">記録しました</Badge>}
-                {saveError && <Badge tone="danger">{saveError}</Badge>}
+                <StatusBadge tone="info">{path}</StatusBadge>
+                {saved && <StatusBadge tone="success">記録しました</StatusBadge>}
+                {saveError && <StatusBadge tone="danger">{saveError}</StatusBadge>}
               </div>
-              <Button variant="primary" size="lg" disabled={empty || saving} onClick={save}>
+              <ActionButton variant="primary" size="lg" disabled={empty || saving} onClick={save}>
                 {saving ? "記録中…" : type === "expense" ? "支出を記録する" : "収入を記録する"}
-              </Button>
+              </ActionButton>
             </div>
           </div>
-        </Card>
+        </SectionCard>
       </main>
 
       <aside aria-label="今日の記録" style={{ flex: "1 1 320px", maxWidth: 380, minWidth: 0, padding: "24px 28px 24px 0", boxSizing: "border-box" }}>
-        <Card eyebrow="TODAY" title="今日の記録">
+        <SectionCard eyebrow="TODAY" title="今日の記録">
           <div style={{ display: "flex", flexDirection: "column", marginTop: 8 }}>
             {entries.map((e) => {
               const color = e.type === "income" ? "var(--blue-600)" : "var(--text-heading)";
@@ -312,7 +312,7 @@ export default function EntryPage() {
               </p>
             )}
           </div>
-        </Card>
+        </SectionCard>
       </aside>
     </>
   );

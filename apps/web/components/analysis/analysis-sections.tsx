@@ -1,12 +1,12 @@
 "use client";
 
 import { Sparkles } from "lucide-react";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Tag } from "@/components/ui/tag";
-import { Tabs } from "@/components/ui/tabs";
-import { Select } from "@/components/ui/select";
+import { SectionCard } from "@/components/ui/SectionCard";
+import { ActionButton } from "@/components/ui/ActionButton";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { SelectableTag } from "@/components/ui/SelectableTag";
+import { UnderlineTabs } from "@/components/ui/UnderlineTabs";
+import { FormSelect } from "@/components/ui/FormSelect";
 import { iconFor } from "@/components/categories/category-icon";
 import type { ViewModel } from "@/lib/analysis/analysis-data";
 
@@ -30,7 +30,7 @@ export function PeriodControls({
   return (
     <div className="flex flex-wrap items-end gap-4">
       <div className="w-[140px]">
-        <Tabs
+        <UnderlineTabs
           tabs={[
             { label: "月", value: "month" },
             { label: "年", value: "year" },
@@ -40,7 +40,7 @@ export function PeriodControls({
         />
       </div>
       <div className="w-[200px]">
-        <Select
+        <FormSelect
           aria-label="期間"
           options={unit === "month" ? vm.monthOptions : vm.yearOptions}
           value={unit === "month" ? month : year}
@@ -65,7 +65,7 @@ export function AnalysisSections({
   return (
     <>
       <section aria-label="AIによる分析">
-        <Card eyebrow="AI INSIGHT" title={vm.periodLabel + "の振り返り"}>
+        <SectionCard eyebrow="AI INSIGHT" title={vm.periodLabel + "の振り返り"}>
           <div className="mt-3 flex flex-col gap-3.5">
             <div className="flex items-start gap-3.5">
               <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-700">
@@ -80,25 +80,25 @@ export function AnalysisSections({
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-3 border-t border-border pt-3">
-              <Badge tone="info">AIが自動生成</Badge>
+              <StatusBadge tone="info">AIが自動生成</StatusBadge>
               <span className="flex-1 basis-[200px] text-xs leading-normal text-muted">
                 数値は記録データから集計しています。期間やカテゴリを変えると、文章も更新されます。
               </span>
-              <Button variant="secondary" size="sm">
+              <ActionButton variant="secondary" size="sm">
                 もう一度分析する
-              </Button>
+              </ActionButton>
             </div>
           </div>
-        </Card>
+        </SectionCard>
       </section>
 
       <section
         aria-label="サマリー"
         className="grid grid-cols-[repeat(auto-fit,minmax(min(180px,100%),1fr))] gap-4"
       >
-        <Card eyebrow={vm.incLabel} title={vm.incTotal} />
-        <Card eyebrow={vm.expLabel} title={vm.expTotal} />
-        <Card eyebrow={vm.netLabel} title={vm.netTotal} />
+        <SectionCard eyebrow={vm.incLabel} title={vm.incTotal} />
+        <SectionCard eyebrow={vm.expLabel} title={vm.expTotal} />
+        <SectionCard eyebrow={vm.netLabel} title={vm.netTotal} />
       </section>
 
       <section id="analysis" aria-label="グラフ" className="flex flex-col gap-4">
@@ -108,7 +108,7 @@ export function AnalysisSections({
           </span>
           <div className="flex flex-wrap gap-2">
             {vm.filterTags.map((f) => (
-              <Tag
+              <SelectableTag
                 key={f.label}
                 selected={f.selected}
                 onClick={() => onFilterChange(f.label === "全体" ? "all" : f.label)}
@@ -117,13 +117,13 @@ export function AnalysisSections({
                   {f.icon && <f.icon size={16} aria-hidden="true" />}
                   {f.label}
                 </span>
-              </Tag>
+              </SelectableTag>
             ))}
           </div>
         </div>
 
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-4">
-          <Card eyebrow="TREND" title={vm.chartTitle}>
+          <SectionCard eyebrow="TREND" title={vm.chartTitle}>
             <div className="mt-3 flex flex-col gap-3">
               <div className="flex gap-4 text-xs">
                 {vm.showIncLegend && (
@@ -171,9 +171,9 @@ export function AnalysisSections({
               </div>
               <p className="text-xs leading-normal text-muted">{vm.chartNote}</p>
             </div>
-          </Card>
+          </SectionCard>
 
-          <Card eyebrow="BREAKDOWN" title={vm.pieTitle}>
+          <SectionCard eyebrow="BREAKDOWN" title={vm.pieTitle}>
             <div className="mt-3 flex flex-wrap items-center gap-5">
               <div
                 className="relative size-[150px] shrink-0 rounded-full"
@@ -207,11 +207,11 @@ export function AnalysisSections({
                 ))}
               </div>
             </div>
-          </Card>
+          </SectionCard>
         </div>
 
         {vm.showDiff && (
-          <Card eyebrow="VS LAST MONTH" title="先月との差">
+          <SectionCard eyebrow="VS LAST MONTH" title="先月との差">
             <div className="mt-3 flex flex-col">
               {vm.diffs.map((d) => {
                 const Icon = iconFor(d.label, kMap);
@@ -224,12 +224,12 @@ export function AnalysisSections({
                       <Icon size={16} aria-hidden="true" />
                       {d.label}
                     </span>
-                    <Badge tone={d.tone}>{d.amount}</Badge>
+                    <StatusBadge tone={d.tone}>{d.amount}</StatusBadge>
                   </div>
                 );
               })}
             </div>
-          </Card>
+          </SectionCard>
         )}
       </section>
     </>

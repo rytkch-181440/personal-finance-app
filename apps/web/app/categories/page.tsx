@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Tabs } from "@/components/ui/tabs";
+import { SectionCard } from "@/components/ui/SectionCard";
+import { ActionButton } from "@/components/ui/ActionButton";
+import { FormInput } from "@/components/ui/FormInput";
+import { UnderlineTabs } from "@/components/ui/UnderlineTabs";
 import { ApiError } from "@/lib/api/client";
 import {
   createCategory,
@@ -194,15 +194,15 @@ export default function CategoriesPage() {
       <span style={{ fontSize: 14, fontWeight: 700, color: "var(--blue-700)" }}>
         {level === "parent" ? "大分類を編集" : "小分類を編集"}
       </span>
-      <Input label="名前" value={editName} onChange={(e) => setEditName(e.target.value)} />
+      <FormInput label="名前" value={editName} onChange={(e) => setEditName(e.target.value)} />
       {iconPicker(editIcon, setEditIcon, "アイコン")}
       <div style={{ display: "flex", gap: 8 }}>
-        <Button variant="primary" size="md" disabled={editName.trim() === "" || busy} onClick={saveEdit}>
+        <ActionButton variant="primary" size="md" disabled={editName.trim() === "" || busy} onClick={saveEdit}>
           保存
-        </Button>
-        <Button variant="ghost" size="md" onClick={() => setEdit(null)}>
+        </ActionButton>
+        <ActionButton variant="ghost" size="md" onClick={() => setEdit(null)}>
           キャンセル
-        </Button>
+        </ActionButton>
       </div>
     </div>
   );
@@ -225,7 +225,7 @@ export default function CategoriesPage() {
         {loading && <p style={{ margin: 0, fontSize: 14, color: "var(--text-muted)" }}>読み込み中…</p>}
         {apiError && <p style={{ margin: 0, fontSize: 14, color: "var(--red-600)" }}>{apiError}</p>}
 
-        <Tabs
+        <UnderlineTabs
           tabs={[
             { label: "支出", value: "expense" },
             { label: "収入", value: "income" },
@@ -235,7 +235,7 @@ export default function CategoriesPage() {
         />
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(320px, 100%), 1fr))", gap: 16, alignItems: "start" }}>
-          <Card eyebrow="PARENT" title="大分類">
+          <SectionCard eyebrow="PARENT" title="大分類">
             <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: 12 }}>
               <div style={{ display: "flex", flexDirection: "column" }}>
                 {list.map((p) => {
@@ -292,7 +292,7 @@ export default function CategoriesPage() {
                           {(p.children ?? []).length ? `小分類 ${(p.children ?? []).length}` : "小分類なし"}
                         </span>
                       </button>
-                      <Button
+                      <ActionButton
                         variant="ghost"
                         size="sm"
                         disabled={busy}
@@ -304,10 +304,10 @@ export default function CategoriesPage() {
                         }}
                       >
                         編集
-                      </Button>
-                      <Button variant="ghost" size="sm" disabled={busy} onClick={() => removeParent(p)}>
+                      </ActionButton>
+                      <ActionButton variant="ghost" size="sm" disabled={busy} onClick={() => removeParent(p)}>
                         削除
-                      </Button>
+                      </ActionButton>
                     </div>
                   );
                 })}
@@ -321,21 +321,21 @@ export default function CategoriesPage() {
               {edit?.level === "parent" && editingPanel("parent")}
 
               <div style={{ display: "flex", flexDirection: "column", gap: 12, paddingTop: 16, borderTop: "1px solid var(--border-default)" }}>
-                <Input label="大分類を追加" placeholder="例: ペット" value={newParent} onChange={(e) => setNewParent(e.target.value)} />
+                <FormInput label="大分類を追加" placeholder="例: ペット" value={newParent} onChange={(e) => setNewParent(e.target.value)} />
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                   <span style={{ fontSize: 12, letterSpacing: "var(--ls-wide)", color: "var(--text-muted)" }}>アイコン</span>
                   {iconPicker(newParentIcon, setNewParentIcon, "大分類のアイコン")}
                 </div>
                 <div>
-                  <Button variant="secondary" size="md" disabled={newParent.trim() === "" || busy} onClick={addParent}>
+                  <ActionButton variant="secondary" size="md" disabled={newParent.trim() === "" || busy} onClick={addParent}>
                     大分類を追加
-                  </Button>
+                  </ActionButton>
                 </div>
               </div>
             </div>
-          </Card>
+          </SectionCard>
 
-          <Card eyebrow="CHILD" title={cur ? `${cur.name}の小分類` : "小分類"}>
+          <SectionCard eyebrow="CHILD" title={cur ? `${cur.name}の小分類` : "小分類"}>
             <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: 12 }}>
               <div style={{ display: "flex", flexDirection: "column" }}>
                 {(cur?.children ?? []).map((c) => {
@@ -361,7 +361,7 @@ export default function CategoriesPage() {
                         <span style={{ fontSize: 15, color: "var(--text-heading)" }}>{c.name}</span>
                       </span>
                       <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                        <Button
+                        <ActionButton
                           variant="ghost"
                           size="sm"
                           disabled={busy || !c.id}
@@ -373,10 +373,10 @@ export default function CategoriesPage() {
                           }}
                         >
                           編集
-                        </Button>
-                        <Button variant="ghost" size="sm" disabled={busy || !c.id} onClick={() => removeChild(c)}>
+                        </ActionButton>
+                        <ActionButton variant="ghost" size="sm" disabled={busy || !c.id} onClick={() => removeChild(c)}>
                           削除
-                        </Button>
+                        </ActionButton>
                       </span>
                     </div>
                   );
@@ -392,20 +392,20 @@ export default function CategoriesPage() {
 
               {cur && (
                 <div style={{ display: "flex", flexDirection: "column", gap: 12, paddingTop: 16, borderTop: "1px solid var(--border-default)" }}>
-                  <Input label="小分類を追加" placeholder="例: 外食" value={newChild} onChange={(e) => setNewChild(e.target.value)} />
+                  <FormInput label="小分類を追加" placeholder="例: 外食" value={newChild} onChange={(e) => setNewChild(e.target.value)} />
                   <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                     <span style={{ fontSize: 12, letterSpacing: "var(--ls-wide)", color: "var(--text-muted)" }}>アイコン</span>
                     {iconPicker(newChildIcon, setNewChildIcon, "小分類のアイコン")}
                   </div>
                   <div>
-                    <Button variant="secondary" size="md" disabled={newChild.trim() === "" || busy} onClick={addChild}>
+                    <ActionButton variant="secondary" size="md" disabled={newChild.trim() === "" || busy} onClick={addChild}>
                       小分類を追加
-                    </Button>
+                    </ActionButton>
                   </div>
                 </div>
               )}
             </div>
-          </Card>
+          </SectionCard>
         </div>
       </main>
     </>
