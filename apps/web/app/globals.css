@@ -2,28 +2,28 @@
 
 @import "tailwindcss";
 
-/* 家計簿アプリ デザイントークン（design/tokens.css より移植） */
+/* 家計簿アプリ デザイントークン（Umaneyテーマ） */
 :root {
-  --ink-900: #12141c;
-  --ink-700: #3a3f4d;
-  --ink-500: #6b7080;
-  --ink-300: #a8adba;
-  --ink-100: #e4e6ec;
-  --paper-0: #ffffff;
-  --paper-50: #f7f6f2;
-  --paper-100: #efeee6;
-  --blue-700: #1c3fd1;
-  --blue-600: #2b5cff;
-  --blue-500: #4a72ff;
-  --blue-100: #e3e9ff;
-  --teal-600: #00a889;
-  --teal-500: #00c9a7;
-  --teal-100: #d8f9ef;
-  --coral-600: #e6491f;
-  --coral-500: #ff5a36;
-  --coral-100: #ffe1d6;
-  --amber-500: #f5a623;
-  --amber-100: #fdecc8;
+  --ink-900: #2e3035;
+  --ink-700: #46484d;
+  --ink-500: #666d7e;
+  --ink-300: #a9aebb;
+  --ink-100: #e6e3da;
+  --paper-0: #fffdf8;
+  --paper-50: #fdf9f0;
+  --paper-100: #f3eddf;
+  --blue-700: #115c87;
+  --blue-600: #1878ad;
+  --blue-500: #3a9fd2;
+  --blue-100: #def2fb;
+  --teal-600: #2a9d8a;
+  --teal-500: #4cbfa9;
+  --teal-100: #dcf3ee;
+  --coral-600: #c93b36;
+  --coral-500: #e34f4a;
+  --coral-100: #fbe0dc;
+  --amber-500: #e4ae52;
+  --amber-100: #faeccb;
   --red-600: #e4432d;
   --red-100: #fbdcd6;
   --green-600: #1fa97a;
@@ -114,12 +114,12 @@
   --radius-pill: 999px;
   --radius-circle: 50%;
 
-  --shadow-sm: 0 1px 2px rgba(18, 20, 28, 0.06), 0 1px 1px rgba(18, 20, 28, 0.04);
-  --shadow-md: 0 8px 24px rgba(18, 20, 28, 0.08), 0 2px 6px rgba(18, 20, 28, 0.05);
-  --shadow-lg: 0 24px 48px rgba(18, 20, 28, 0.14), 0 8px 16px rgba(18, 20, 28, 0.06);
-  --shadow-glow-blue: 0 12px 32px rgba(43, 92, 255, 0.28);
-  --shadow-glow-coral: 0 12px 32px rgba(255, 90, 54, 0.28);
-  --shadow-inset: inset 0 1px 2px rgba(18, 20, 28, 0.08);
+  --shadow-sm: 0 1px 2px rgba(46, 48, 53, 0.08);
+  --shadow-md: 0 4px 14px rgba(46, 48, 53, 0.10);
+  --shadow-lg: 0 24px 48px rgba(46, 48, 53, 0.14), 0 8px 16px rgba(46, 48, 53, 0.06);
+  --shadow-glow-blue: 0 12px 32px rgba(24, 120, 173, 0.28);
+  --shadow-glow-coral: 0 12px 32px rgba(227, 79, 74, 0.28);
+  --shadow-inset: inset 0 1px 2px rgba(46, 48, 53, 0.08);
 
   --ease-future: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
