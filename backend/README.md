@@ -1,15 +1,42 @@
+# be（Go バックエンド）
+
+FastAPI 版（`backend/`）と同じ API を Gin で実装したバックエンドです。Supabase Auth / PostgREST を直接呼び出します。
+
 ## 起動方法
 
+開発時は `air` を使うと `.go` ファイルの保存時に自動でリビルド・再起動します。
+
 ```bash
-uv run --no-editable backend
+cd be
+# 初回のみ: air をインストール（最新の air は Go 1.26+ が必要）
+go install github.com/air-verse/air@latest
+
+# `air` が見つからない場合は GOPATH/bin を PATH に追加するか、フルパスで実行
+export PATH="$PATH:$(go env GOPATH)/bin"
+# "$(go env GOPATH)/bin/air" でも実行できます
+
+# be/.env を作成し、SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY を設定
+air
 ```
 
-起動後、Swagger UI は http://127.0.0.1:8000/docs で確認できます。
-ヘルスチェックは http://127.0.0.1:8000/health です。
-`src` 配下の Python ファイルを変更すると、サーバーが自動で再起動します。
+`air` を使わない場合は `go run .` でも起動できます。
 
-`POST /auth/token` にメールアドレスとパスワードを送信すると、Supabase の認証を行い access token と有効秒数を返します。レスポンスの access token を使い、`GET /categories` に `Authorization: Bearer <access_token>` ヘッダーを付けてください。Supabase 側の RLS は認証したユーザーの権限で評価されます。access token の有効期限が切れた場合は再認証してください。パスワードやトークンをログに出力したり、保存・共有したりしないでください。
+デフォルトでは `http://127.0.0.1:8000` で起動します。ヘルスチェックは `GET /health` です。
 
-`GET /auth/me` はtokenのユーザーIDを返します。categoriesが空の場合はこのIDと各行の `user_id` が一致しているか確認してください。RLSのSELECTポリシーにも `user_id = (select auth.uid())` の条件が必要です。
+## 環境変数
 
-フロントエンドからAPIを呼び出す場合、バックエンドの `.env` に `FRONTEND_ORIGINS` を設定します。値は許可するフロントエンドのオリジンをカンマ区切りで指定してください（例: `FRONTEND_ORIGINS=http://localhost:3000`）。未設定時はローカル開発用の `http://localhost:3000` と `http://127.0.0.1:3000` を許可します。本番環境では実際のフロントエンドのオリジンを明示してください。
+| 変数 | 説明 |
+| --- | --- |
+| `SUPABASE_URL` | Supabase プロジェクトの URL |
+| `SUPABASE_PUBLISHABLE_KEY` | Supabase の Publishable Key |
+| `FRONTEND_ORIGINS` | CORS で許可するオリジン（カンマ区切り） |
+| `HOST` | バインドアドレス（デフォルト: `127.0.0.1`） |
+| `PORT` | ポート（デフォルト: `8000`） |
+
+`.env` は Git 管理対象外です。環境変数が既に設定されている場合はそちらが優先されます。
+
+## テスト
+
+```bash
+go test ./...
+```
