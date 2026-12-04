@@ -3,7 +3,10 @@ import "./globals.css";
 import { AppShell } from "@/components/shell/app-shell";
 
 export const metadata: Metadata = {
-  title: "kurashi | 家計簿",
+  icons: {
+    icon: "/favicon.ico",
+  },
+  title: "Umaney | 家計簿",
   description: "収入と支出をすっきり見える化する家計簿アプリ",
 };
 
