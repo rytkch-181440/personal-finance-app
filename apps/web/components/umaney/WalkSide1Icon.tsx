@@ -1,8 +1,8 @@
-type Walk4IconProps = {
+type WalkSide1IconProps = {
   className?: string;
 };
 
-export const Walk4Icon = ({ className }: Walk4IconProps) => {
+export const WalkSide1Icon = ({ className }: WalkSide1IconProps) => {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"
@@ -10,28 +10,28 @@ export const Walk4Icon = ({ className }: Walk4IconProps) => {
       aria-hidden="true"
     >
   <defs>
-    <path id="side-body-walk_4" d="M 96 50 C 122 50, 141 68, 143 96 C 145 124, 144 156, 120 168 C 108 174, 82 174, 68 164 C 50 151, 48 122, 54 96 C 60 68, 74 50, 96 50 Z" />
-    <clipPath id="side-body-clip-walk_4">
-      <use href="#side-body-walk_4" />
+    <path id="side-body-walk_1" d="M 96 50 C 122 50, 141 68, 143 96 C 145 124, 144 156, 120 168 C 108 174, 82 174, 68 164 C 50 151, 48 122, 54 96 C 60 68, 74 50, 96 50 Z" />
+    <clipPath id="side-body-clip-walk_1">
+      <use href="#side-body-walk_1" />
     </clipPath>
   </defs>
 
   {/* 足元の影 */}
-  <ellipse cx="98" cy="188" rx="37" ry="6.5" fill="#2E2E30" opacity="0.14" />
+  <ellipse cx="98" cy="188" rx="42" ry="6.5" fill="#2E2E30" opacity="0.14" />
 
-  <g transform="translate(0, -3)" strokeLinecap="round" strokeLinejoin="round">
+  <g transform="translate(0, 3)" strokeLinecap="round" strokeLinejoin="round">
     {/* 奥の手（進行方向側からチラ見え） */}
-    <g transform="translate(28, 4) rotate(0 100 124)">
+    <g transform="translate(34, 2) rotate(-26 100 124)">
       <path d="M 94 118 C 102 124, 108 134, 103 142 C 98 147, 89 144, 86 135 Z" fill="#2F3135" stroke="#2E2E30" strokeWidth="5" />
     </g>
 
     {/* 奥の足 */}
-    <g transform="rotate(0 96 160)">
+    <g transform="rotate(24 96 160)">
       <path d="M 86 156 L 86 177 C 86 184, 105 184, 105 177 L 105 156 Z" fill="#2F3135" stroke="#2E2E30" strokeWidth="5.2" />
     </g>
 
     {/* しっぽ（左側・お尻） */}
-    <g transform="rotate(6 52 144)">
+    <g transform="rotate(-10 52 144)">
       <path d="M 55 142 C 42 139, 34 146, 36 154 C 42 153, 47 156, 53 153 Z" fill="#36383C" stroke="#2E2E30" strokeWidth="5" />
     </g>
 
@@ -41,13 +41,13 @@ export const Walk4Icon = ({ className }: Walk4IconProps) => {
     </g>
 
     {/* 体のベース塗り */}
-    <use href="#side-body-walk_4" fill="#3D3F43" />
+    <use href="#side-body-walk_1" fill="#3D3F43" />
 
     {/* お腹のグレー（右前面に沿って配置） */}
-    <ellipse cx="132" cy="147" rx="22" ry="26" fill="#808692" clipPath="url(#side-body-clip-walk_4)" />
+    <ellipse cx="132" cy="147" rx="22" ry="26" fill="#808692" clipPath="url(#side-body-clip-walk_1)" />
 
     {/* 体の輪郭線 */}
-    <use href="#side-body-walk_4" fill="none" stroke="#2E2E30" strokeWidth="5.5" />
+    <use href="#side-body-walk_1" fill="none" stroke="#2E2E30" strokeWidth="5.5" />
 
     {/* 額の白い模様（流星） */}
     <path d="M 126 67 Q 132 72 134 80 L 128 80 Q 126 73 122 69 Z" fill="#E1DEE2" />
@@ -75,7 +75,7 @@ export const Walk4Icon = ({ className }: Walk4IconProps) => {
     </g>
 
     {/* 横向きキャップ（ツバが右・進行方向） */}
-    <g transform="rotate(2 96 48)">
+    <g transform="rotate(-2 96 48)">
       {/* てっぺんボタン */}
       <circle cx="96" cy="21" r="5" fill="#5AC4E8" stroke="#2E2E30" strokeWidth="4.5" />
       {/* クラウン本体（水色） */}
@@ -87,12 +87,12 @@ export const Walk4Icon = ({ className }: Walk4IconProps) => {
     </g>
 
     {/* 手前の足 */}
-    <g transform="translate(2, -7) rotate(-8 96 160)">
+    <g transform="rotate(-24 96 160)">
       <path d="M 86 156 L 86 177 C 86 184, 105 184, 105 177 L 105 156 Z" fill="#3D3F43" stroke="#2E2E30" strokeWidth="5.2" />
     </g>
 
     {/* 手前の手（体の側面で前後に振る） */}
-    <g transform="rotate(-2 92 126)">
+    <g transform="rotate(24 92 126)">
       <path d="M 84 120 C 80 132, 82 144, 91 146 C 100 147, 104 137, 100 123" fill="#3D3F43" stroke="#2E2E30" strokeWidth="5.2" />
     </g>
   </g>

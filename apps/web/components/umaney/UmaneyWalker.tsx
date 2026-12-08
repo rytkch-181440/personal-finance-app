@@ -1,10 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ComponentType } from "react";
-import { Walk1Icon } from "./Walk1Icon";
-import { Walk2Icon } from "./Walk2Icon";
-import { Walk3Icon } from "./Walk3Icon";
-import { Walk4Icon } from "./Walk4Icon";
+import { WalkSide1Icon } from "./WalkSide1Icon";
+import { WalkSide2Icon } from "./WalkSide2Icon";
+import { WalkSide3Icon } from "./WalkSide3Icon";
+import { WalkSide4Icon } from "./WalkSide4Icon";
+import { WalkDown1Icon } from "./WalkDown1Icon";
+import { WalkDown2Icon } from "./WalkDown2Icon";
+import { WalkDown3Icon } from "./WalkDown3Icon";
+import { WalkDown4Icon } from "./WalkDown4Icon";
+import { WalkUp1Icon } from "./WalkUp1Icon";
+import { WalkUp2Icon } from "./WalkUp2Icon";
+import { WalkUp3Icon } from "./WalkUp3Icon";
+import { WalkUp4Icon } from "./WalkUp4Icon";
 import { Idle1Icon } from "./Idle1Icon";
 import { IdleBlinkIcon } from "./IdleBlinkIcon";
 import { HappyIcon } from "./HappyIcon";
@@ -14,6 +22,14 @@ type UmaneyFrameKey =
   | "walk_2"
   | "walk_3"
   | "walk_4"
+  | "walk_down_1"
+  | "walk_down_2"
+  | "walk_down_3"
+  | "walk_down_4"
+  | "walk_up_1"
+  | "walk_up_2"
+  | "walk_up_3"
+  | "walk_up_4"
   | "idle_1"
   | "idle_2"
   | "happy";
@@ -21,10 +37,18 @@ type UmaneyFrameKey =
 type UmaneyIconProps = { className?: string };
 
 const FRAME_ICONS: Record<UmaneyFrameKey, ComponentType<UmaneyIconProps>> = {
-  walk_1: Walk1Icon,
-  walk_2: Walk2Icon,
-  walk_3: Walk3Icon,
-  walk_4: Walk4Icon,
+  walk_1: WalkSide1Icon,
+  walk_2: WalkSide2Icon,
+  walk_3: WalkSide3Icon,
+  walk_4: WalkSide4Icon,
+  walk_down_1: WalkDown1Icon,
+  walk_down_2: WalkDown2Icon,
+  walk_down_3: WalkDown3Icon,
+  walk_down_4: WalkDown4Icon,
+  walk_up_1: WalkUp1Icon,
+  walk_up_2: WalkUp2Icon,
+  walk_up_3: WalkUp3Icon,
+  walk_up_4: WalkUp4Icon,
   idle_1: Idle1Icon,
   idle_2: IdleBlinkIcon,
   happy: HappyIcon,
@@ -39,44 +63,64 @@ const SPEECH_MESSAGES = [
   "きょうもトコトコ巡回中〜",
 ];
 
-type WalkerAction = "WALK_RIGHT" | "WALK_LEFT" | "IDLE" | "HAPPY";
+type WalkerAction =
+  | "WALK_RIGHT"
+  | "WALK_LEFT"
+  | "WALK_UP"
+  | "WALK_DOWN"
+  | "IDLE"
+  | "HAPPY";
+
+function isWalking(action: WalkerAction) {
+  return (
+    action === "WALK_RIGHT" ||
+    action === "WALK_LEFT" ||
+    action === "WALK_UP" ||
+    action === "WALK_DOWN"
+  );
+}
 
 const SPRITE_SIZE = 84;
 const SPEED_PX_PER_SEC = 65;
 const FRAME_INTERVAL_MS = 140;
 const EDGE_PADDING = 12;
 
-function useUmaneyWalker(stageWidth: number) {
+function useUmaneyWalker(stageWidth: number, stageHeight: number) {
   const maxX = Math.max(EDGE_PADDING, stageWidth - SPRITE_SIZE - EDGE_PADDING);
+  const maxY = Math.max(EDGE_PADDING, stageHeight - SPRITE_SIZE - EDGE_PADDING);
 
   const [action, setAction] = useState<WalkerAction>("WALK_RIGHT");
-  const [x, setX] = useState(40);
+  const [pos, setPos] = useState({ x: 40, y: 240 });
   const [walkStep, setWalkStep] = useState(0);
   const [isBlinking, setIsBlinking] = useState(false);
   const [speech, setSpeech] = useState("");
 
   const stateRef = useRef({
     action,
-    x,
+    x: 40,
+    y: 240,
     maxX,
-    targetX: null as number | null,
+    maxY,
   });
 
   useEffect(() => {
     stateRef.current.action = action;
     stateRef.current.maxX = maxX;
-  }, [action, maxX]);
+    stateRef.current.maxY = maxY;
+  }, [action, maxX, maxY]);
 
-  // ステージ幅縮小時にキャラが画面外に出ないよう補正
+  // ステージサイズ変更時にキャラが画面外に出ないよう補正
   useEffect(() => {
-    setX((prev) => {
-      const clamped = Math.min(Math.max(prev, EDGE_PADDING), maxX);
-      stateRef.current.x = clamped;
-      return clamped;
+    setPos((prev) => {
+      const clampedX = Math.min(Math.max(prev.x, EDGE_PADDING), maxX);
+      const clampedY = Math.min(Math.max(prev.y, EDGE_PADDING), maxY);
+      stateRef.current.x = clampedX;
+      stateRef.current.y = clampedY;
+      return { x: clampedX, y: clampedY };
     });
-  }, [maxX]);
+  }, [maxX, maxY]);
 
-  // ① X座標の滑らかな更新（requestAnimationFrame）
+  // ① X・Y座標の滑らかな2D更新（requestAnimationFrame）
   useEffect(() => {
     let rafId = 0;
     let lastTime = performance.now();
@@ -86,30 +130,34 @@ function useUmaneyWalker(stageWidth: number) {
       lastTime = now;
 
       const cur = stateRef.current;
-      if (cur.action === "WALK_RIGHT" || cur.action === "WALK_LEFT") {
-        const dir = cur.action === "WALK_RIGHT" ? 1 : -1;
-        let nextX = cur.x + dir * SPEED_PX_PER_SEC * dt;
+      if (isWalking(cur.action)) {
+        let nextX = cur.x;
+        let nextY = cur.y;
 
-        if (cur.targetX !== null) {
-          if ((dir === 1 && nextX >= cur.targetX) || (dir === -1 && nextX <= cur.targetX)) {
-            nextX = cur.targetX;
-            cur.targetX = null;
-            setAction("IDLE");
-          }
-        }
+        if (cur.action === "WALK_RIGHT") nextX += SPEED_PX_PER_SEC * dt;
+        if (cur.action === "WALK_LEFT") nextX -= SPEED_PX_PER_SEC * dt;
+        if (cur.action === "WALK_DOWN") nextY += SPEED_PX_PER_SEC * dt;
+        if (cur.action === "WALK_UP") nextY -= SPEED_PX_PER_SEC * dt;
 
+        // 上下左右の端で折り返し
         if (nextX >= cur.maxX) {
           nextX = cur.maxX;
-          cur.targetX = null;
           setAction("WALK_LEFT");
         } else if (nextX <= EDGE_PADDING) {
           nextX = EDGE_PADDING;
-          cur.targetX = null;
           setAction("WALK_RIGHT");
+        }
+        if (nextY >= cur.maxY) {
+          nextY = cur.maxY;
+          setAction("WALK_UP");
+        } else if (nextY <= EDGE_PADDING) {
+          nextY = EDGE_PADDING;
+          setAction("WALK_DOWN");
         }
 
         cur.x = nextX;
-        setX(nextX);
+        cur.y = nextY;
+        setPos({ x: nextX, y: nextY });
       }
 
       rafId = requestAnimationFrame(tick);
@@ -121,7 +169,7 @@ function useUmaneyWalker(stageWidth: number) {
 
   // ② 歩行4コマの切り替えタイマー
   useEffect(() => {
-    if (action !== "WALK_RIGHT" && action !== "WALK_LEFT") return;
+    if (!isWalking(action)) return;
 
     const timer = setInterval(() => {
       setWalkStep((prev) => (prev + 1) % 4);
@@ -130,34 +178,31 @@ function useUmaneyWalker(stageWidth: number) {
     return () => clearInterval(timer);
   }, [action]);
 
-  // ③ 自律的な行動切り替え（歩く ⇔ 立ち止まってキョロキョロ）
+  // ③ 自律的な行動切り替え（上下左右に歩く ⇔ 立ち止まってキョロキョロ）
   useEffect(() => {
     if (action === "HAPPY") return;
 
     const duration =
-      action === "IDLE"
-        ? 2200 + Math.random() * 2500
-        : 3500 + Math.random() * 4500;
+      action === "IDLE" ? 2000 + Math.random() * 2200 : 2800 + Math.random() * 3600;
 
     const timer = setTimeout(() => {
-      if (stateRef.current.targetX !== null) return;
+      const { x, y, maxX: mx, maxY: my } = stateRef.current;
+      const candidates: WalkerAction[] = [];
+      if (x < mx * 0.85) candidates.push("WALK_RIGHT");
+      if (x > mx * 0.15) candidates.push("WALK_LEFT");
+      if (y < my * 0.85) candidates.push("WALK_DOWN");
+      if (y > my * 0.15) candidates.push("WALK_UP");
+      const nextDirection =
+        candidates.length > 0
+          ? candidates[Math.floor(Math.random() * candidates.length)]
+          : "WALK_RIGHT";
 
       if (action === "IDLE") {
-        const curX = stateRef.current.x;
-        const curMax = stateRef.current.maxX;
-        if (curX < curMax * 0.2) {
-          setAction("WALK_RIGHT");
-        } else if (curX > curMax * 0.8) {
-          setAction("WALK_LEFT");
-        } else {
-          setAction(Math.random() < 0.5 ? "WALK_RIGHT" : "WALK_LEFT");
-        }
+        setAction(nextDirection);
+      } else if (Math.random() < 0.55) {
+        setAction("IDLE");
       } else {
-        if (Math.random() < 0.7) {
-          setAction("IDLE");
-        } else {
-          setAction(action === "WALK_RIGHT" ? "WALK_LEFT" : "WALK_RIGHT");
-        }
+        setAction(nextDirection);
       }
     }, duration);
 
@@ -182,7 +227,6 @@ function useUmaneyWalker(stageWidth: number) {
 
   // タップ時：ピョンと跳ねて吹き出しを出す
   const triggerHappy = useCallback((customMessage?: string) => {
-    stateRef.current.targetX = null;
     setAction("HAPPY");
     setSpeech(
       customMessage || SPEECH_MESSAGES[Math.floor(Math.random() * SPEECH_MESSAGES.length)]
@@ -199,6 +243,10 @@ function useUmaneyWalker(stageWidth: number) {
   let currentFrameKey: UmaneyFrameKey = "idle_1";
   if (action === "WALK_RIGHT" || action === "WALK_LEFT") {
     currentFrameKey = `walk_${walkStep + 1}` as UmaneyFrameKey;
+  } else if (action === "WALK_DOWN") {
+    currentFrameKey = `walk_down_${walkStep + 1}` as UmaneyFrameKey;
+  } else if (action === "WALK_UP") {
+    currentFrameKey = `walk_up_${walkStep + 1}` as UmaneyFrameKey;
   } else if (action === "HAPPY") {
     currentFrameKey = "happy";
   } else if (isBlinking && action === "IDLE") {
@@ -206,7 +254,8 @@ function useUmaneyWalker(stageWidth: number) {
   }
 
   return {
-    x,
+    x: pos.x,
+    y: pos.y,
     action,
     currentFrameKey,
     facingLeft: action === "WALK_LEFT",
@@ -216,43 +265,44 @@ function useUmaneyWalker(stageWidth: number) {
 }
 
 /**
- * 画面全体を歩き回るUmaneyキャラクターのオーバーレイ。
- * 画面下部を左右に往復し、タップでジャンプ＋吹き出しを表示する。
+ * 画面全体を上下左右に歩き回るUmaneyキャラクターのオーバーレイ。
+ * タップでジャンプ＋吹き出しを表示する。
  */
 export function UmaneyWalker() {
-  const [stageWidth, setStageWidth] = useState(0);
+  const [stageSize, setStageSize] = useState({ width: 0, height: 0 });
 
   useEffect(() => {
-    const updateWidth = () => setStageWidth(window.innerWidth);
-    updateWidth();
-    window.addEventListener("resize", updateWidth);
-    return () => window.removeEventListener("resize", updateWidth);
+    const updateSize = () =>
+      setStageSize({ width: window.innerWidth, height: window.innerHeight });
+    updateSize();
+    window.addEventListener("resize", updateSize);
+    return () => window.removeEventListener("resize", updateSize);
   }, []);
 
-  const walker = useUmaneyWalker(stageWidth);
+  const walker = useUmaneyWalker(stageSize.width, stageSize.height);
   const FrameIcon = FRAME_ICONS[walker.currentFrameKey];
 
-  if (stageWidth === 0) return null;
+  if (stageSize.width === 0) return null;
+
+  // 画面上端付近では吹き出しを下に表示して見切れを防止
+  const showBubbleBelow = walker.y < 56;
 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 h-32 select-none"
+      className="pointer-events-none fixed inset-0 z-40 select-none"
     >
-      {/* 地面ライン */}
-      <div className="absolute inset-x-0 bottom-0 h-px bg-border/60" />
-
       {/* キャラクター本体（タップでジャンプ） */}
       <div
         role="presentation"
         onClick={() => walker.triggerHappy()}
         style={{
           position: "absolute",
-          bottom: 8,
+          top: 0,
           left: 0,
           width: SPRITE_SIZE,
           height: SPRITE_SIZE,
-          transform: `translate3d(${walker.x}px, 0, 0)`,
+          transform: `translate3d(${walker.x}px, ${walker.y}px, 0)`,
           willChange: "transform",
         }}
         className="pointer-events-auto cursor-pointer"
@@ -260,9 +310,19 @@ export function UmaneyWalker() {
       >
         {/* 吹き出し */}
         {walker.speech && (
-          <div className="absolute -top-12 left-1/2 -translate-x-1/2 animate-[umaney-pop_0.2s_ease-out] whitespace-nowrap rounded-2xl border-2 border-[#2E2E30] bg-white px-3 py-1.5 text-xs font-bold text-[#33302E] shadow-md">
+          <div
+            className={`absolute left-1/2 -translate-x-1/2 animate-[umaney-pop_0.2s_ease-out] whitespace-nowrap rounded-2xl border-2 border-[#2E2E30] bg-white px-3 py-1.5 text-xs font-bold text-[#33302E] shadow-md ${
+              showBubbleBelow ? "-bottom-12" : "-top-12"
+            }`}
+          >
             {walker.speech}
-            <span className="absolute -bottom-1.5 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rotate-45 border-b-2 border-r-2 border-[#2E2E30] bg-white" />
+            <span
+              className={`absolute left-1/2 h-2.5 w-2.5 -translate-x-1/2 rotate-45 border-[#2E2E30] bg-white ${
+                showBubbleBelow
+                  ? "-top-1.5 border-l-2 border-t-2"
+                  : "-bottom-1.5 border-b-2 border-r-2"
+              }`}
+            />
           </div>
         )}
 

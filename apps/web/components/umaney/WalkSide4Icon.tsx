@@ -1,8 +1,8 @@
-type Walk2IconProps = {
+type WalkSide4IconProps = {
   className?: string;
 };
 
-export const Walk2Icon = ({ className }: Walk2IconProps) => {
+export const WalkSide4Icon = ({ className }: WalkSide4IconProps) => {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"
@@ -10,9 +10,9 @@ export const Walk2Icon = ({ className }: Walk2IconProps) => {
       aria-hidden="true"
     >
   <defs>
-    <path id="side-body-walk_2" d="M 96 50 C 122 50, 141 68, 143 96 C 145 124, 144 156, 120 168 C 108 174, 82 174, 68 164 C 50 151, 48 122, 54 96 C 60 68, 74 50, 96 50 Z" />
-    <clipPath id="side-body-clip-walk_2">
-      <use href="#side-body-walk_2" />
+    <path id="side-body-walk_4" d="M 96 50 C 122 50, 141 68, 143 96 C 145 124, 144 156, 120 168 C 108 174, 82 174, 68 164 C 50 151, 48 122, 54 96 C 60 68, 74 50, 96 50 Z" />
+    <clipPath id="side-body-clip-walk_4">
+      <use href="#side-body-walk_4" />
     </clipPath>
   </defs>
 
@@ -26,7 +26,7 @@ export const Walk2Icon = ({ className }: Walk2IconProps) => {
     </g>
 
     {/* 奥の足 */}
-    <g transform="translate(2, -7) rotate(8 96 160)">
+    <g transform="rotate(0 96 160)">
       <path d="M 86 156 L 86 177 C 86 184, 105 184, 105 177 L 105 156 Z" fill="#2F3135" stroke="#2E2E30" strokeWidth="5.2" />
     </g>
 
@@ -41,13 +41,13 @@ export const Walk2Icon = ({ className }: Walk2IconProps) => {
     </g>
 
     {/* 体のベース塗り */}
-    <use href="#side-body-walk_2" fill="#3D3F43" />
+    <use href="#side-body-walk_4" fill="#3D3F43" />
 
     {/* お腹のグレー（右前面に沿って配置） */}
-    <ellipse cx="132" cy="147" rx="22" ry="26" fill="#808692" clipPath="url(#side-body-clip-walk_2)" />
+    <ellipse cx="132" cy="147" rx="22" ry="26" fill="#808692" clipPath="url(#side-body-clip-walk_4)" />
 
     {/* 体の輪郭線 */}
-    <use href="#side-body-walk_2" fill="none" stroke="#2E2E30" strokeWidth="5.5" />
+    <use href="#side-body-walk_4" fill="none" stroke="#2E2E30" strokeWidth="5.5" />
 
     {/* 額の白い模様（流星） */}
     <path d="M 126 67 Q 132 72 134 80 L 128 80 Q 126 73 122 69 Z" fill="#E1DEE2" />
@@ -87,12 +87,12 @@ export const Walk2Icon = ({ className }: Walk2IconProps) => {
     </g>
 
     {/* 手前の足 */}
-    <g transform="rotate(0 96 160)">
+    <g transform="translate(2, -7) rotate(-8 96 160)">
       <path d="M 86 156 L 86 177 C 86 184, 105 184, 105 177 L 105 156 Z" fill="#3D3F43" stroke="#2E2E30" strokeWidth="5.2" />
     </g>
 
     {/* 手前の手（体の側面で前後に振る） */}
-    <g transform="rotate(2 92 126)">
+    <g transform="rotate(-2 92 126)">
       <path d="M 84 120 C 80 132, 82 144, 91 146 C 100 147, 104 137, 100 123" fill="#3D3F43" stroke="#2E2E30" strokeWidth="5.2" />
     </g>
   </g>
