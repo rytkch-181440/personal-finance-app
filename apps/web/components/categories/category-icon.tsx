@@ -20,6 +20,7 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
+import { HorseIcon } from "./horse-icon";
 import type { Category, EntryType } from "@/lib/api/types";
 
 export const ICONS: Record<string, LucideIcon> = {
@@ -39,6 +40,7 @@ export const ICONS: Record<string, LucideIcon> = {
   wallet: Wallet,
   banknote: Banknote,
   paw: PawPrint,
+  horse: HorseIcon,
   dots: Ellipsis,
 };
 
@@ -59,6 +61,7 @@ export const ICON_LABELS: Record<string, string> = {
   wallet: "財布",
   banknote: "お金",
   paw: "ペット",
+  horse: "馬",
   dots: "その他",
 };
 
