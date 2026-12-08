@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TopIcon } from "@/components/ui/TopIcon";
+import { UmaneyWalker } from "@/components/umaney/UmaneyWalker";
 
 const navItems: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/", label: "ダッシュボード", icon: LayoutDashboard },
@@ -93,6 +94,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </button>
       </nav>
       <div className="flex min-w-0 flex-1 flex-wrap items-start">{children}</div>
+      <UmaneyWalker />
     </div>
   );
 }
