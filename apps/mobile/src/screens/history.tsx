@@ -8,6 +8,7 @@ import { SectionCard } from '../components/ui/SectionCard'
 import { StatusBadge } from '../components/ui/StatusBadge'
 import { CatIcon } from '../components/categories/CatIcon'
 import { useCategories } from '../components/categories/use-categories'
+import { colors } from '../theme'
 
 export function HistoryPage() {
   const { catInfo, kMap, error: catError } = useCategories()
@@ -46,12 +47,12 @@ export function HistoryPage() {
   const sortedDates = [...groups.keys()].sort().reverse()
 
   return (
-    <ScrollView layout={{ flex: 1 }}>
+    <ScrollView layout={{ flex: 1 }} style={{ background: colors.paper50 }}>
       <ScrollViewContent layout={{ padding: 16, gap: 16 }}>
         <ActionButton title="再読み込み" variant="secondary" onPress={() => void refresh()} layout={{ alignSelf: 'flex-end' }} />
-        {error ?? catError ? <Text color="#dc2626">{(error ?? catError) ?? ''}</Text> : null}
-        {items === null && !error ? <Text color="#6b7280">読み込み中…</Text> : null}
-        {items !== null && items.length === 0 ? <Text color="#6b7280">履歴はありません。</Text> : null}
+        {error ?? catError ? <Text color={colors.red600}>{(error ?? catError) ?? ''}</Text> : null}
+        {items === null && !error ? <Text color={colors.ink500}>読み込み中…</Text> : null}
+        {items !== null && items.length === 0 ? <Text color={colors.ink500}>履歴はありません。</Text> : null}
         {sortedDates.map((date) => (
           <View key={date} layout={{ gap: 8 }}>
             <Text fontWeight="semibold">{date}</Text>
@@ -64,14 +65,14 @@ export function HistoryPage() {
                   <CatIcon name={name} kMap={kMap} size={22} />
                   <View layout={{ flex: 1, gap: 2 }}>
                     <Text fontWeight="semibold">{name}</Text>
-                    <Text fontSize={12} color="#6b7280">{info?.parentName ? `${info.parentName} · ` : ''}{t.memo ?? ''}</Text>
+                    <Text fontSize={12} color={colors.ink500}>{info?.parentName ? `${info.parentName} · ` : ''}{t.memo ?? ''}</Text>
                   </View>
                   <StatusBadge label={isExpense ? '支出' : '収入'} tone={isExpense ? 'neutral' : 'success'} />
-                  <Text color={isExpense ? '#111827' : '#166534'} fontWeight="semibold">
+                  <Text color={isExpense ? colors.ink900 : colors.green600} fontWeight="semibold">
                     {isExpense ? '-' : '+'}¥{t.amount.toLocaleString('ja-JP')}
                   </Text>
                   <Pressable onPress={() => void remove(t.id)} layout={{ padding: 8 }}>
-                    <Text color="#dc2626">削除</Text>
+                    <Text color={colors.red600}>削除</Text>
                   </Pressable>
                 </SectionCard>
               )

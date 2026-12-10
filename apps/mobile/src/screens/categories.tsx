@@ -9,6 +9,7 @@ import { SectionCard } from '../components/ui/SectionCard'
 import { SelectableTag } from '../components/ui/SelectableTag'
 import { CatIcon } from '../components/categories/CatIcon'
 import { useCategories } from '../components/categories/use-categories'
+import { colors } from '../theme'
 
 export function CategoriesPage() {
   const { tree, kMap, error, refresh } = useCategories()
@@ -55,10 +56,10 @@ export function CategoriesPage() {
   }
 
   return (
-    <ScrollView layout={{ flex: 1 }}>
+    <ScrollView layout={{ flex: 1 }} style={{ background: colors.paper50 }}>
       <ScrollViewContent layout={{ padding: 16, gap: 16 }}>
         <Text fontSize={24} fontWeight="bold">カテゴリ設定</Text>
-        {error ? <Text color="#dc2626">{error}</Text> : null}
+        {error ? <Text color={colors.red600}>{error}</Text> : null}
         <View layout={{ flexDirection: 'row', gap: 8 }}>
           <SelectableTag label="支出" selected={type === 'expense'} onPress={() => setType('expense')} />
           <SelectableTag label="収入" selected={type === 'income'} onPress={() => setType('income')} />
@@ -67,7 +68,7 @@ export function CategoriesPage() {
           <Text fontWeight="semibold">カテゴリを追加</Text>
           <ParentPicker parents={parents} value={parentId} onChange={setParentId} />
           <FormInput label="カテゴリ名" placeholder="例: カフェ" onTextChanged={(c) => setName(c.text)} />
-          {message ? <Text color="#dc2626">{message}</Text> : null}
+          {message ? <Text color={colors.red600}>{message}</Text> : null}
           <ActionButton title={busy ? '追加中…' : '追加'} onPress={() => void add()} disabled={busy} />
         </SectionCard>
         {parents.map((p) => (
@@ -77,7 +78,7 @@ export function CategoriesPage() {
               <Text fontWeight="bold" layout={{ flex: 1 }}>{p.name}</Text>
               {p.id ? (
                 <Pressable onPress={() => void remove(p.id!)} layout={{ padding: 6 }}>
-                  <Text color="#dc2626" fontSize={12}>削除</Text>
+                  <Text color={colors.red600} fontSize={12}>削除</Text>
                 </Pressable>
               ) : null}
             </View>
@@ -87,7 +88,7 @@ export function CategoriesPage() {
                 <Text layout={{ flex: 1 }}>{c.name}</Text>
                 {c.id ? (
                   <Pressable onPress={() => void remove(c.id!)} layout={{ padding: 6 }}>
-                    <Text color="#dc2626" fontSize={12}>削除</Text>
+                    <Text color={colors.red600} fontSize={12}>削除</Text>
                   </Pressable>
                 ) : null}
               </View>

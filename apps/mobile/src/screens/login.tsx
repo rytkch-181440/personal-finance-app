@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { login } from '../lib/api/client'
 import { ActionButton } from '../components/ui/ActionButton'
 import { FormInput } from '../components/ui/FormInput'
+import { colors } from '../theme'
 
 export function LoginPage({ onSuccess }: { onSuccess: () => void }) {
   const [email, setEmail] = useState('')
@@ -24,13 +25,13 @@ export function LoginPage({ onSuccess }: { onSuccess: () => void }) {
   }
 
   return (
-    <ScrollView layout={{ flex: 1 }}>
+    <ScrollView layout={{ flex: 1 }} style={{ background: colors.paper50 }}>
       <ScrollViewContent layout={{ padding: 24, gap: 16, justifyContent: 'center' }}>
         <Text fontSize={24} fontWeight="bold">うまねー</Text>
-        <Text color="#6b7280">家計簿にログイン</Text>
+        <Text color={colors.ink500}>家計簿にログイン</Text>
         <FormInput label="メールアドレス" placeholder="email@example.com" onTextChanged={(c) => setEmail(c.text)} />
         <FormInput label="パスワード" placeholder="パスワード" onTextChanged={(c) => setPassword(c.text)} />
-        {error ? <Text color="#dc2626">{error}</Text> : null}
+        {error ? <Text color={colors.red600}>{error}</Text> : null}
         <ActionButton title={busy ? 'ログイン中…' : 'ログイン'} onPress={() => void submit()} disabled={busy} />
       </ScrollViewContent>
     </ScrollView>

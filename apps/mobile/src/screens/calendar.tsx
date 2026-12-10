@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { listTransactions } from '../lib/api/transactions'
 import type { Transaction } from '../lib/api/types'
 import { Pressable } from '../components/ui/Pressable'
+import { colors } from '../theme'
 
 function monthKey(d: Date): string {
   const p = (n: number) => String(n).padStart(2, '0')
@@ -56,7 +57,7 @@ export function CalendarPage() {
   const shift = (delta: number) => setCursor(new Date(year, month + delta, 1))
 
   return (
-    <ScrollView layout={{ flex: 1 }}>
+    <ScrollView layout={{ flex: 1 }} style={{ background: colors.paper50 }}>
       <ScrollViewContent layout={{ padding: 16, gap: 16 }}>
         <View layout={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Text fontSize={20} fontWeight="bold">{`${year}年${month + 1}月`}</Text>
@@ -65,10 +66,10 @@ export function CalendarPage() {
             <NavButton label="›" onPress={() => shift(1)} />
           </View>
         </View>
-        {error ? <Text color="#dc2626">{error}</Text> : null}
+        {error ? <Text color={colors.red600}>{error}</Text> : null}
         <View layout={{ flexDirection: 'row' }}>
           {['日', '月', '火', '水', '木', '金', '土'].map((d) => (
-            <Text key={d} layout={{ flex: 1 }} textAlign="center" color="#6b7280" fontSize={12}>{d}</Text>
+            <Text key={d} layout={{ flex: 1 }} textAlign="center" color={colors.ink500} fontSize={12}>{d}</Text>
           ))}
         </View>
         <View layout={{ flexDirection: 'row', flexWrap: 'wrap' }}>
@@ -80,8 +81,8 @@ export function CalendarPage() {
                 <Text fontSize={12}>{String(day)}</Text>
                 {s ? (
                   <View layout={{ gap: 1 }}>
-                    {s.expense > 0 ? <Text fontSize={10} color="#dc2626">-{s.expense.toLocaleString('ja-JP')}</Text> : null}
-                    {s.income > 0 ? <Text fontSize={10} color="#16a34a">+{s.income.toLocaleString('ja-JP')}</Text> : null}
+                    {s.expense > 0 ? <Text fontSize={10} color={colors.red600}>-{s.expense.toLocaleString('ja-JP')}</Text> : null}
+                    {s.income > 0 ? <Text fontSize={10} color={colors.green600}>+{s.income.toLocaleString('ja-JP')}</Text> : null}
                   </View>
                 ) : null}
               </View>
@@ -95,7 +96,7 @@ export function CalendarPage() {
 
 function NavButton({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} layout={{ paddingHorizontal: 14, paddingVertical: 8 }} style={{ background: '#f3f4f6', cornerRadius: 8 }}>
+    <Pressable onPress={onPress} layout={{ paddingHorizontal: 14, paddingVertical: 8 }} style={{ background: colors.paper100, cornerRadius: 8 }}>
       <Text fontSize={18}>{label}</Text>
     </Pressable>
   )

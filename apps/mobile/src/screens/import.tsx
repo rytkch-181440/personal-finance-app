@@ -10,6 +10,7 @@ import { StatusBadge } from '../components/ui/StatusBadge'
 import { UnderlineTabs } from '../components/ui/UnderlineTabs'
 import { CatIcon } from '../components/categories/CatIcon'
 import { useCategories } from '../components/categories/use-categories'
+import { colors } from '../theme'
 
 const yen = (n: number) => '¥' + n.toLocaleString('ja-JP')
 
@@ -93,13 +94,13 @@ export function ImportPage() {
   }
 
   return (
-    <ScrollView layout={{ flex: 1 }}>
+    <ScrollView layout={{ flex: 1 }} style={{ background: colors.paper50 }}>
       <ScrollViewContent layout={{ padding: 16, gap: 16 }}>
         <View layout={{ gap: 8 }}>
           <Text fontSize={24} fontWeight="bold">カード明細を取り込む</Text>
           <View layout={{ flexDirection: 'row', gap: 16 }}>
             {STEPS.map((s, i) => (
-              <Text key={s} fontSize={12} color={i === 1 ? '#2563eb' : '#6b7280'} fontWeight={i === 1 ? 'bold' : 'regular'}>
+              <Text key={s} fontSize={12} color={i === 1 ? colors.blue600 : colors.ink500} fontWeight={i === 1 ? 'bold' : 'regular'}>
                 ({String(i + 1).padStart(2, '0')}) {s}
               </Text>
             ))}
@@ -126,11 +127,11 @@ export function ImportPage() {
                   onPress={() => setRows((prev) => prev.map((x, j) => (j === i ? { ...x, checked: !x.checked } : x)))}
                   layout={{ flex: 1 }}
                 />
-                <Text fontSize={12} color="#6b7280">{r.date}</Text>
+                <Text fontSize={12} color={colors.ink500}>{r.date}</Text>
                 <Pressable onPress={() => cycleCategory(i)} layout={{ minWidth: 72 }}>
                   <View layout={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                     {r.cat ? <CatIcon name={r.cat} kMap={kMap} size={14} /> : null}
-                    <Text fontSize={12} color={r.cat ? '#111827' : '#dc2626'} numberOfLines={1}>{r.cat || '未分類'}</Text>
+                    <Text fontSize={12} color={r.cat ? colors.ink900 : colors.red600} numberOfLines={1}>{r.cat || '未分類'}</Text>
                   </View>
                 </Pressable>
                 <StatusBadge label={m.status} tone={m.tone} />
@@ -139,11 +140,11 @@ export function ImportPage() {
             )
           })}
         </SectionCard>
-        <Text fontSize={12} color="#6b7280">カテゴリをタップすると変更できます。チェックを入れた明細だけを取り込みます。</Text>
+        <Text fontSize={12} color={colors.ink500}>カテゴリをタップすると変更できます。チェックを入れた明細だけを取り込みます。</Text>
         <SectionCard layout={{ gap: 8 }}>
           <Text fontWeight="semibold">取り込みの概要</Text>
           <Text>{`${checkedCount}件を取り込みます`}</Text>
-          {message ? <Text color="#166534">{message}</Text> : null}
+          {message ? <Text color={colors.green600}>{message}</Text> : null}
           <ActionButton title={busy ? '取り込み中…' : `${checkedCount}件を取り込む`} onPress={() => void doImport()} disabled={busy || checkedCount === 0} />
         </SectionCard>
       </ScrollViewContent>

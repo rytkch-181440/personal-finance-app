@@ -1,5 +1,6 @@
 import { Text, View } from 'nitro-ui-renderer'
 import { Pressable, type PressableProps } from './Pressable'
+import { colors } from '../../theme'
 
 export type FormSelectProps = PressableProps & { label?: string; value?: string; placeholder?: string }
 
@@ -10,10 +11,10 @@ export function FormSelect({ label, value, placeholder = '選択してくださ�
       <Pressable
         {...props}
         layout={{ height: 44, paddingHorizontal: 12, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
-        style={{ background: '#ffffff', cornerRadius: 10, borderColor: '#d1d5db' }}
+        style={{ background: colors.paper0, cornerRadius: 10, borderColor: colors.ink300 }}
       >
-        <Text color={value ? '#111827' : '#9ca3af'}>{value ?? placeholder}</Text>
-        <Text color="#9ca3af">▾</Text>
+        <Text color={value ? colors.ink900 : colors.ink300}>{value ?? placeholder}</Text>
+        <Text color={colors.ink300}>▾</Text>
       </Pressable>
     </View>
   )

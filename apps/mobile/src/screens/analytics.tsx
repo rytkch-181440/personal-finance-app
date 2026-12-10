@@ -6,6 +6,7 @@ import { SelectableTag } from '../components/ui/SelectableTag'
 import { Pressable } from '../components/ui/Pressable'
 import { SectionCard } from '../components/ui/SectionCard'
 import { UnderlineTabs } from '../components/ui/UnderlineTabs'
+import { colors } from '../theme'
 
 function currentMonthKey() {
   const d = new Date()
@@ -26,9 +27,9 @@ export function AnalyticsPage() {
 
   if (loading || !vm) {
     return (
-      <ScrollView layout={{ flex: 1 }}>
+      <ScrollView layout={{ flex: 1 }} style={{ background: colors.paper50 }}>
         <ScrollViewContent layout={{ padding: 16 }}>
-          <Text color="#6b7280">{error ?? '読み込み中…'}</Text>
+          <Text color={colors.ink500}>{error ?? '読み込み中…'}</Text>
         </ScrollViewContent>
       </ScrollView>
     )
@@ -37,7 +38,7 @@ export function AnalyticsPage() {
   const maxBar = Math.max(...vm.bars.map((b) => Math.max(b.incH, b.expH)), 1)
 
   return (
-    <ScrollView layout={{ flex: 1 }}>
+    <ScrollView layout={{ flex: 1 }} style={{ background: colors.paper50 }}>
       <ScrollViewContent layout={{ padding: 16, gap: 16 }}>
         <Text fontSize={24} fontWeight="bold">分析</Text>
         <UnderlineTabs
@@ -87,12 +88,12 @@ export function AnalyticsPage() {
         </View>
         <SectionCard layout={{ gap: 8 }}>
           <Text fontWeight="semibold">{vm.chartTitle}</Text>
-          <Text color="#6b7280" fontSize={12}>{vm.periodLabel}</Text>
+          <Text color={colors.ink500} fontSize={12}>{vm.periodLabel}</Text>
           <View layout={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6, height: 160 }}>
             {vm.bars.map((b, i) => (
               <View key={i} layout={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', gap: 2 }}>
-                <View layout={{ width: '60%', height: Math.max(2, (b.expH / maxBar) * 140) }} style={{ background: '#2563eb', cornerRadius: 4 }} />
-                <Text fontSize={10} color="#6b7280">{b.label}</Text>
+                <View layout={{ width: '60%', height: Math.max(2, (b.expH / maxBar) * 140) }} style={{ background: colors.blue600, cornerRadius: 4 }} />
+                <Text fontSize={10} color={colors.ink500}>{b.label}</Text>
               </View>
             ))}
           </View>
@@ -100,12 +101,12 @@ export function AnalyticsPage() {
         <SectionCard layout={{ gap: 8 }}>
           <Text fontWeight="semibold">{vm.pieTitle}</Text>
           <Text fontSize={28} fontWeight="bold">{vm.pieCenterValue}</Text>
-          <Text color="#6b7280">{vm.pieCenterLabel}</Text>
+          <Text color={colors.ink500}>{vm.pieCenterLabel}</Text>
           <View layout={{ gap: 6 }}>
             {vm.slices.map((s, i) => (
               <View key={i} layout={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <View layout={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  <View layout={{ width: 10, height: 10 }} style={{ cornerRadius: 5, background: ['#2563eb','#f97316','#0d9488','#f59e0b','#9ca3af'][i % 5] }} />
+                  <View layout={{ width: 10, height: 10 }} style={{ cornerRadius: 5, background: [colors.blue600,colors.coral500,colors.teal600,colors.amber500,colors.ink300][i % 5] }} />
                   <Text>{s.label}</Text>
                 </View>
                 <Text>{s.amount}（{s.pct}）</Text>
@@ -123,7 +124,7 @@ export function AnalyticsPage() {
           <SectionCard layout={{ gap: 8 }}>
             <Text fontWeight="semibold">インサイト</Text>
             {vm.insights.map((t, i) => (
-              <Text key={i} color="#374151">・{t}</Text>
+              <Text key={i} color={colors.ink700}>・{t}</Text>
             ))}
           </SectionCard>
         ) : null}
@@ -134,7 +135,7 @@ export function AnalyticsPage() {
 
 function MonthNavButton({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} layout={{ paddingHorizontal: 14, paddingVertical: 8 }} style={{ background: '#f3f4f6', cornerRadius: 8 }}>
+    <Pressable onPress={onPress} layout={{ paddingHorizontal: 14, paddingVertical: 8 }} style={{ background: colors.paper100, cornerRadius: 8 }}>
       <Text fontSize={18}>{label}</Text>
     </Pressable>
   )
@@ -143,7 +144,7 @@ function MonthNavButton({ label, onPress }: { label: string; onPress: () => void
 function SummaryRow({ label, value, emphasize }: { label: string; value: string; emphasize?: boolean }) {
   return (
     <View layout={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-      <Text color="#6b7280">{label}</Text>
+      <Text color={colors.ink500}>{label}</Text>
       <Text fontWeight={emphasize ? 'bold' : 'semibold'} fontSize={emphasize ? 18 : 15}>{value}</Text>
     </View>
   )

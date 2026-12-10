@@ -1,6 +1,7 @@
 import { Text } from 'nitro-ui-renderer'
 import type { ReactNode } from 'react'
 import { Pressable, type PressableProps } from './Pressable'
+import { colors } from '../../theme'
 
 export type ActionButtonProps = PressableProps & {
   title?: string
@@ -9,8 +10,8 @@ export type ActionButtonProps = PressableProps & {
 }
 
 export function ActionButton({ title, variant = 'primary', children, layout, style, ...props }: ActionButtonProps) {
-  const background = variant === 'primary' ? '#2563eb' : variant === 'danger' ? '#dc2626' : '#e5e7eb'
-  const color = variant === 'secondary' ? '#111827' : '#ffffff'
+  const background = variant === 'primary' ? colors.blue600 : variant === 'danger' ? colors.red600 : colors.ink100
+  const color = variant === 'secondary' ? colors.ink900 : colors.paper0
   return (
     <Pressable
       {...props}

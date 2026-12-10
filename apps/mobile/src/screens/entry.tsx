@@ -9,6 +9,7 @@ import { Pressable } from '../components/ui/Pressable'
 import { SelectableTag } from '../components/ui/SelectableTag'
 import { CatIcon } from '../components/categories/CatIcon'
 import { useCategories } from '../components/categories/use-categories'
+import { colors } from '../theme'
 
 function today(): string {
   const d = new Date()
@@ -66,18 +67,18 @@ export function EntryPage() {
   }
 
   return (
-    <ScrollView layout={{ flex: 1 }}>
+    <ScrollView layout={{ flex: 1 }} style={{ background: colors.paper50 }}>
       <ScrollViewContent layout={{ padding: 16, gap: 16 }}>
         <View layout={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
           <Pressable onPress={() => (navigation.navigate as (name: string) => void)('Categories')} layout={{ padding: 8 }}>
-            <Text color="#2563eb">カテゴリ設定</Text>
+            <Text color={colors.blue600}>カテゴリ設定</Text>
           </Pressable>
         </View>
         <View layout={{ flexDirection: 'row', gap: 8 }}>
           <SelectableTag label="支出" selected={type === 'expense'} onPress={() => { setType('expense'); setCategoryId(null) }} />
           <SelectableTag label="収入" selected={type === 'income'} onPress={() => { setType('income'); setCategoryId(null) }} />
         </View>
-        {catError ? <Text color="#dc2626">{catError}</Text> : null}
+        {catError ? <Text color={colors.red600}>{catError}</Text> : null}
         <View layout={{ gap: 8 }}>
           <Text fontWeight="semibold">カテゴリ</Text>
           <View layout={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -86,10 +87,10 @@ export function EntryPage() {
                 key={c.id}
                 onPress={() => setCategoryId(c.id)}
                 layout={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 12 }}
-                style={{ background: categoryId === c.id ? '#2563eb' : '#f3f4f6', cornerRadius: 999 }}
+                style={{ background: categoryId === c.id ? colors.blue600 : colors.paper100, cornerRadius: 999 }}
               >
                 <CatIcon name={c.name} kMap={kMap} size={16} />
-                <Text color={categoryId === c.id ? '#ffffff' : '#111827'} fontWeight={categoryId === c.id ? 'semibold' : 'regular'}>{c.name}</Text>
+                <Text color={categoryId === c.id ? colors.paper0 : colors.ink900} fontWeight={categoryId === c.id ? 'semibold' : 'regular'}>{c.name}</Text>
               </Pressable>
             ))}
           </View>
@@ -97,7 +98,7 @@ export function EntryPage() {
         <FormInput label="金額" placeholder="0" onTextChanged={(c) => setAmount(c.text.replace(/[^0-9]/g, ''))} />
         <FormInput label="日付" defaultValue={occurredOn} onTextChanged={(c) => setOccurredOn(c.text)} />
         <FormInput label="メモ" placeholder="任意" onTextChanged={(c) => setMemo(c.text)} />
-        {message ? <Text color={message === '記録しました。' ? '#166534' : '#dc2626'}>{message}</Text> : null}
+        {message ? <Text color={message === '記録しました。' ? colors.green600 : colors.red600}>{message}</Text> : null}
         <ActionButton title={busy ? '保存中…' : type === 'expense' ? '支出を記録する' : '収入を記録する'} onPress={() => void submit()} disabled={busy} />
       </ScrollViewContent>
     </ScrollView>

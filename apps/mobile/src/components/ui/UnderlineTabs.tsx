@@ -1,5 +1,6 @@
 import { Text, View, type ViewProps } from 'nitro-ui-renderer'
 import { Pressable } from './Pressable'
+import { colors } from '../../theme'
 
 export type UnderlineTab = { key: string; label: string }
 export type UnderlineTabsProps = ViewProps & { tabs: UnderlineTab[]; value: string; onChange: (key: string) => void }
@@ -15,7 +16,7 @@ export function UnderlineTabs({ tabs, value, onChange, layout, ...props }: Under
             onPress={() => onChange(tab.key)}
             layout={{ paddingBottom: 8 }}
           >
-            <Text color={active ? '#2563eb' : '#6b7280'} fontWeight={active ? 'semibold' : 'regular'}>{tab.label}</Text>
+            <Text color={active ? colors.blue600 : colors.ink500} fontWeight={active ? 'semibold' : 'regular'}>{tab.label}</Text>
           </Pressable>
         )
       })}

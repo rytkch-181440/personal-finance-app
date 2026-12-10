@@ -1,5 +1,6 @@
 import { Text } from 'nitro-ui-renderer'
 import { Pressable, type PressableProps } from './Pressable'
+import { colors } from '../../theme'
 
 export type SelectableTagProps = PressableProps & { label: string; selected?: boolean }
 
@@ -8,9 +9,9 @@ export function SelectableTag({ label, selected = false, layout, style, ...props
     <Pressable
       {...props}
       layout={{ paddingVertical: 8, paddingHorizontal: 12, ...layout }}
-      style={{ background: selected ? '#2563eb' : '#f3f4f6', cornerRadius: 999, ...style }}
+      style={{ background: selected ? colors.blue600 : colors.paper100, cornerRadius: 999, ...style }}
     >
-      <Text color={selected ? '#ffffff' : '#111827'} fontWeight={selected ? 'semibold' : 'regular'}>{label}</Text>
+      <Text color={selected ? colors.paper0 : colors.ink900} fontWeight={selected ? 'semibold' : 'regular'}>{label}</Text>
     </Pressable>
   )
 }
