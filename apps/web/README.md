@@ -1,40 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# web
+
+家計簿アプリのフロントエンド。SolidStart（SolidJS）+ TypeScript + Tailwind CSS v4 で構築している。
+
+## セットアップ
+
+```bash
+bun install
+```
+
+## 開発サーバー
+
+```bash
+bun run dev
+```
+
+http://localhost:3000 で起動する。
+
+## スクリプト
+
+- `bun run dev` — 開発サーバー（Vite）
+- `bun run build` — 本番ビルド（Nitro。出力先は `.output/`）
+- `bun run start` — ビルド済みサーバーの起動
+- `bun run lint` — ESLint（eslint-plugin-solid）
 
 ## API接続設定
 
-カテゴリ画面ではメールアドレスとパスワードで `POST /auth/token` を実行し、取得したアクセストークンを使って `GET /categories` を呼び出します。APIのベースURLは `NEXT_PUBLIC_API_BASE_URL` で設定できます。未設定時は `http://127.0.0.1:8000` を使用します。バックエンド側では許可するフロントエンドのオリジンを `FRONTEND_ORIGINS` に設定してください。
+カテゴリ画面ではメールアドレスとパスワードで `POST /auth/token` を実行し、取得したアクセストークンを使って各APIを呼び出す。APIのベースURLは `PUBLIC_API_BASE_URL` で設定できる（`.env` に記述）。未設定時は `http://127.0.0.1:8000` を使用する。バックエンド側では許可するフロントエンドのオリジンを `FRONTEND_ORIGINS` に設定すること。
 
-## Getting Started
+## ディレクトリ構成
 
-First, run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `src/routes/` — ファイルベースルーティングの画面定義
+- `src/app.tsx` — ルートコンポーネント（Router / MetaProvider / AppShell）
+- `src/app.css` — Tailwind CSS v4 とデザイントークン
+- `src/components/` — UIコンポーネント（`ui/` プリミティブ、`shell/` レイアウト、ドメイン別）
+- `src/lib/` — APIクライアント・ドメインロジック・ユーティリティ

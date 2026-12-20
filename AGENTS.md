@@ -20,7 +20,8 @@
 以下の技術スタックを基本とする。
 
 ### フロントエンド
-- フレームワーク: Next.js
+- フレームワーク: SolidStart（SolidJS）
+- UIライブラリ: Kobalte（ヘッドレスUIプリミティブ）
 - 言語: TypeScript
 
 ### バックエンド
@@ -171,7 +172,7 @@ AIエージェントは単にコードを生成するのではなく、保守性
 
 PC版UIは、`design/` に展開したデザインモックを忠実に再現する方針とする。
 
-- スタイリングは Tailwind CSS v4 を使用し、デザイントークンは `apps/web/app/globals.css` の `@theme` に定義する。
+- スタイリングは Tailwind CSS v4 を使用し、デザイントークンは `apps/web/src/app.css` の `@theme` に定義する。
 - Astryx は廃止済みであり、UIコンポーネントとしては一切使用しない。関連する依存パッケージや記述を再導入しないこと。
 - `design/` ディレクトリはGit管理対象外（`.gitignore` 済み）。
 
@@ -181,19 +182,22 @@ PC版UIは、`design/` に展開したデザインモックを忠実に再現す
 
 ```
 apps/web/
-  app/            # App Router。ルート定義と画面固有の実装をコロケーションする
-  components/
-    ui/           # デザインプリミティブ（SectionCard / ActionButton / StatusBadge / SelectableTag / FormInput / FormSelect / LabeledCheckbox / UnderlineTabs）
-    shell/        # アプリ全体の骨格（サイドバー等のレイアウト）
-    <domain>/     # 2画面以上で共有するUI（analysis, categories, dashboard など）
-  lib/
-    <domain>/     # UIを持たないドメインロジック（analysis-data など）
-    api/          # APIクライアントの共通部（ベースURL・認証・トークン管理）
-    utils.ts      # 汎用ユーティリティ
+  src/
+    app.tsx         # ルートコンポーネント（Router / MetaProvider / AppShell）
+    app.css         # Tailwind CSS v4 とデザイントークン（旧 globals.css）
+    routes/         # ファイルベースルーティング（index.tsx / login.tsx / entry.tsx など）
+    components/
+      ui/           # デザインプリミティブ（SectionCard / ActionButton / StatusBadge / SelectableTag / FormInput / FormSelect / LabeledCheckbox / UnderlineTabs）
+      shell/        # アプリ全体の骨格（サイドバー等のレイアウト）
+      <domain>/     # 2画面以上で共有するUI（analysis, categories, dashboard, umaney など）
+    lib/
+      <domain>/     # UIを持たないドメインロジック（analysis-data など）
+      api/          # APIクライアントの共通部（ベースURL・認証・トークン管理）
+      utils.ts      # 汎用ユーティリティ
 ```
 
-- 画面専用のコンポーネントやAPIクライアントは、そのルートの `app/<route>/` 配下に置く（例: `app/categories/api.ts`）。
+- 画面は `src/routes/` のファイルとして定義する。画面専用のコンポーネントは `components/<domain>/` に、ドメインロジックは `lib/<domain>/` に置く。
 - 2画面以上で共有するUIは `components/<domain>/`、共有するロジックは `lib/<domain>/` に置く。
 - `components/ui/` には汎用プリミティブのみを置き、ドメイン固有のコンポーネントは置かない。
 - `components/ui/` のコンポーネントファイルは UpperCamelCase とし、ファイル名と export するコンポーネント名を一致させる。用途が分かる名前を付ける。
-- Atomic Design や features/ 構成は採用しない。上記の「UIは components、ロジックは lib、画面は app」のレイヤー分けを基本とする。
+- Atomic Design や features/ 構成は採用しない。上記の「UIは components、ロジックは lib、画面は routes」のレイヤー分けを基本とする。
