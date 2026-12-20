@@ -8,7 +8,10 @@ import { FormInput } from "@/components/ui/FormInput";
 import { UnderlineTabs } from "@/components/ui/UnderlineTabs";
 import { iconFor } from "@/components/categories/category-icon";
 import { computeViewModel } from "@/lib/analysis/analysis-data";
-import { AnalysisSections, PeriodControls } from "@/components/analysis/analysis-sections";
+import {
+  AnalysisSections,
+  PeriodControls,
+} from "@/components/analysis/analysis-sections";
 import { useAnalysisData } from "@/components/analysis/use-analysis-data";
 import { createTransaction } from "@/lib/api/transactions";
 import type { EntryType } from "@/lib/api/types";
@@ -69,7 +72,8 @@ export function DashboardPage() {
   const quickSave = async () => {
     const tree = analysis.tree;
     const parentNode =
-      tree?.[type()]?.find((p) => p.name === effectiveCat()) ?? tree?.[type()]?.[0];
+      tree?.[type()]?.find((p) => p.name === effectiveCat()) ??
+      tree?.[type()]?.[0];
     const childId = parentNode?.children?.[0]?.id;
     if (!childId || amount() === "") {
       setSaveError("カテゴリまたは金額が不足しています。");
@@ -111,7 +115,8 @@ export function DashboardPage() {
         memo: t.memo || leaf,
         Icon: iconFor(parentName, kMap),
         amount: (t.entry_type === "income" ? "+" : "−") + yen(t.amount),
-        color: t.entry_type === "income" ? "var(--blue-600)" : "var(--text-heading)",
+        color:
+          t.entry_type === "income" ? "var(--blue-600)" : "var(--text-heading)",
       };
     });
   });
@@ -153,12 +158,20 @@ export function DashboardPage() {
               <For each={recentRows()}>
                 {(r) => (
                   <div class="grid min-h-12 grid-cols-[72px_130px_minmax(0,1fr)_auto] items-center gap-3 border-t border-border">
-                    <span class="font-numeral text-[13px] text-muted">{r.date}</span>
+                    <span class="font-numeral text-[13px] text-muted">
+                      {r.date}
+                    </span>
                     <span class="flex items-center gap-2 text-[13px] text-body">
-                      <Dynamic component={r.Icon} size={16} aria-hidden="true" />
+                      <Dynamic
+                        component={r.Icon}
+                        size={16}
+                        aria-hidden="true"
+                      />
                       {r.cat}
                     </span>
-                    <span class="text-sm font-medium text-heading">{r.memo}</span>
+                    <span class="text-sm font-medium text-heading">
+                      {r.memo}
+                    </span>
                     <span
                       class="font-numeral text-base font-semibold"
                       style={css({ color: r.color })}
@@ -199,7 +212,9 @@ export function DashboardPage() {
               inputMode="numeric"
               value={amount()}
               onInput={(e) =>
-                setAmount(e.currentTarget.value.replace(/[^0-9]/g, "").slice(0, 8))
+                setAmount(
+                  e.currentTarget.value.replace(/[^0-9]/g, "").slice(0, 8),
+                )
               }
             />
             <div class="flex flex-wrap gap-2">
@@ -214,7 +229,11 @@ export function DashboardPage() {
                     }}
                   >
                     <span class="inline-flex items-center gap-1.5">
-                      <Dynamic component={c.Icon} size={16} aria-hidden="true" />
+                      <Dynamic
+                        component={c.Icon}
+                        size={16}
+                        aria-hidden="true"
+                      />
                       {c.label}
                     </span>
                   </SelectableTag>

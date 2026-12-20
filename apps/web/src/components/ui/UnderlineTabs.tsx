@@ -23,7 +23,7 @@ export function UnderlineTabs(props: {
                 "border-b-2 px-0 py-3 text-[15px] font-bold transition-colors duration-fast ease-future",
                 active()
                   ? "border-primary text-primary"
-                  : "border-transparent text-muted hover:text-body"
+                  : "border-transparent text-muted hover:text-body",
               )}
             >
               {t.label}

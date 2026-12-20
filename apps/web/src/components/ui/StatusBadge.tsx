@@ -15,7 +15,7 @@ export function StatusBadge(
   props: {
     tone?: Tone;
     class?: string;
-  } & JSX.HTMLAttributes<HTMLSpanElement>
+  } & JSX.HTMLAttributes<HTMLSpanElement>,
 ) {
   const [local, rest] = splitProps(props, ["tone", "class", "children"]);
   return (
@@ -23,7 +23,7 @@ export function StatusBadge(
       class={cn(
         "inline-flex items-center rounded-pill px-3 py-1 font-body text-[13px] font-bold",
         toneClass[local.tone ?? "info"],
-        local.class
+        local.class,
       )}
       {...rest}
     >

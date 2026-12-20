@@ -10,7 +10,7 @@ export function FormInput(
     error?: JSX.Element;
     onFocus?: (e: FocusEvent) => void;
     onBlur?: (e: FocusEvent) => void;
-  }
+  },
 ) {
   const [local, rest] = splitProps(props, [
     "label",
@@ -25,7 +25,9 @@ export function FormInput(
   return (
     <label class={cn("flex w-full flex-col gap-1.5 font-body", local.class)}>
       {local.label && (
-        <span class="text-[13px] font-semibold text-heading">{local.label}</span>
+        <span class="text-[13px] font-semibold text-heading">
+          {local.label}
+        </span>
       )}
       <input
         {...rest}
@@ -38,7 +40,7 @@ export function FormInput(
             : focused()
               ? "border-border-focus shadow-(--focus-ring)"
               : "border-border",
-          "disabled:bg-sunken disabled:text-muted"
+          "disabled:bg-sunken disabled:text-muted",
         )}
         onFocus={(e) => {
           setFocused(true);

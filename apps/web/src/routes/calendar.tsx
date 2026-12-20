@@ -1,4 +1,11 @@
-import { createEffect, createMemo, createSignal, For, onCleanup, Show } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  For,
+  onCleanup,
+  Show,
+} from "solid-js";
 import { SectionCard } from "@/components/ui/SectionCard";
 import { FormSelect } from "@/components/ui/FormSelect";
 import { CatIcon } from "@/components/categories/category-icon";
@@ -80,7 +87,9 @@ export default function CalendarPage() {
       })
       .catch((e) => {
         if (!cancelled)
-          setFetchError(e instanceof Error ? e.message : "取得に失敗しました。");
+          setFetchError(
+            e instanceof Error ? e.message : "取得に失敗しました。",
+          );
       });
     onCleanup(() => {
       cancelled = true;
@@ -128,7 +137,7 @@ export default function CalendarPage() {
         else a.exp += e.amount;
         return a;
       },
-      { inc: 0, exp: 0 }
+      { inc: 0, exp: 0 },
     );
 
   const cells = createMemo<Cell[]>(() => {
@@ -172,8 +181,8 @@ export default function CalendarPage() {
         else a.exp += e.amount;
         return a;
       },
-      { inc: 0, exp: 0 }
-    )
+      { inc: 0, exp: 0 },
+    ),
   );
   const dayEntries = () => byDay().get(meta().selectedDay) ?? [];
   const dt = () => totalsOf(meta().selectedDay);
@@ -182,10 +191,28 @@ export default function CalendarPage() {
   return (
     <>
       <main
-        style={css({ flex: "999 1 520px", "min-width": 0, display: "flex", "flex-direction": "column", gap: 20, padding: "24px 28px", "box-sizing": "border-box" })}
+        style={css({
+          flex: "999 1 520px",
+          "min-width": 0,
+          display: "flex",
+          "flex-direction": "column",
+          gap: 20,
+          padding: "24px 28px",
+          "box-sizing": "border-box",
+        })}
       >
-        <header style={css({ display: "flex", "align-items": "center", "justify-content": "space-between", gap: 16, "flex-wrap": "wrap" })}>
-          <h1 style={css({ margin: 0, "font-size": 28, "line-height": 1.25 })}>カレンダー</h1>
+        <header
+          style={css({
+            display: "flex",
+            "align-items": "center",
+            "justify-content": "space-between",
+            gap: 16,
+            "flex-wrap": "wrap",
+          })}
+        >
+          <h1 style={css({ margin: 0, "font-size": 28, "line-height": 1.25 })}>
+            カレンダー
+          </h1>
           <div style={css({ width: 180 })}>
             <FormSelect
               aria-label="月"
@@ -197,12 +224,27 @@ export default function CalendarPage() {
         </header>
 
         <Show when={fetchError()}>
-          {(err) => <p style={css({ margin: 0, "font-size": 14, color: "var(--red-600)" })}>{err()}</p>}
+          {(err) => (
+            <p
+              style={css({
+                margin: 0,
+                "font-size": 14,
+                color: "var(--red-600)",
+              })}
+            >
+              {err()}
+            </p>
+          )}
         </Show>
 
         <section
           aria-label="今月のサマリー"
-          style={css({ display: "grid", "grid-template-columns": "repeat(auto-fit, minmax(min(150px, 100%), 1fr))", gap: 16 })}
+          style={css({
+            display: "grid",
+            "grid-template-columns":
+              "repeat(auto-fit, minmax(min(150px, 100%), 1fr))",
+            gap: 16,
+          })}
         >
           <SectionCard eyebrow="収入" title={yen(all().inc)} />
           <SectionCard eyebrow="支出" title={yen(all().exp)} />
@@ -210,18 +252,48 @@ export default function CalendarPage() {
         </section>
 
         <section aria-label="月のカレンダー">
-          <SectionCard eyebrow={`${meta().YEAR}.${String(meta().MONTH_INDEX + 1).padStart(2, "0")}`} title="日別の収支">
-            <div style={css({ display: "flex", "flex-direction": "column", gap: 6, "margin-top": 12 })}>
-              <div style={css({ display: "grid", "grid-template-columns": "repeat(7, minmax(0, 1fr))", gap: 6 })}>
+          <SectionCard
+            eyebrow={`${meta().YEAR}.${String(meta().MONTH_INDEX + 1).padStart(2, "0")}`}
+            title="日別の収支"
+          >
+            <div
+              style={css({
+                display: "flex",
+                "flex-direction": "column",
+                gap: 6,
+                "margin-top": 12,
+              })}
+            >
+              <div
+                style={css({
+                  display: "grid",
+                  "grid-template-columns": "repeat(7, minmax(0, 1fr))",
+                  gap: 6,
+                })}
+              >
                 <For each={NAMES}>
                   {(w) => (
-                    <span style={css({ padding: "4px 6px", "font-size": 12, "font-weight": 500, "letter-spacing": "var(--ls-wide)", color: "var(--text-muted)" })}>
+                    <span
+                      style={css({
+                        padding: "4px 6px",
+                        "font-size": 12,
+                        "font-weight": 500,
+                        "letter-spacing": "var(--ls-wide)",
+                        color: "var(--text-muted)",
+                      })}
+                    >
                       {w}
                     </span>
                   )}
                 </For>
               </div>
-              <div style={css({ display: "grid", "grid-template-columns": "repeat(7, minmax(0, 1fr))", gap: 6 })}>
+              <div
+                style={css({
+                  display: "grid",
+                  "grid-template-columns": "repeat(7, minmax(0, 1fr))",
+                  gap: 6,
+                })}
+              >
                 <For each={cells()}>
                   {(c) => {
                     if (c.blank) return <div />;
@@ -265,14 +337,37 @@ export default function CalendarPage() {
                         >
                           {c.n}
                         </span>
-                        <span style={css({ "font-size": 12, "font-weight": 600, color: "var(--blue-700)" })}>{c.inc}</span>
-                        <span style={css({ "font-size": 12, "font-weight": 500, color: "var(--text-heading)" })}>{c.exp}</span>
+                        <span
+                          style={css({
+                            "font-size": 12,
+                            "font-weight": 600,
+                            color: "var(--blue-700)",
+                          })}
+                        >
+                          {c.inc}
+                        </span>
+                        <span
+                          style={css({
+                            "font-size": 12,
+                            "font-weight": 500,
+                            color: "var(--text-heading)",
+                          })}
+                        >
+                          {c.exp}
+                        </span>
                       </button>
                     );
                   }}
                 </For>
               </div>
-              <p style={css({ margin: "6px 0 0", "font-size": 12, "line-height": 1.5, color: "var(--text-muted)" })}>
+              <p
+                style={css({
+                  margin: "6px 0 0",
+                  "font-size": 12,
+                  "line-height": 1.5,
+                  color: "var(--text-muted)",
+                })}
+              >
                 青い数字が収入、黒い数字が支出です。日付を選ぶと、右に明細が表示されます。
               </p>
             </div>
@@ -282,20 +377,82 @@ export default function CalendarPage() {
 
       <aside
         aria-label="選んだ日の明細"
-        style={css({ flex: "1 1 320px", "max-width": 380, "min-width": 0, padding: "24px 28px 24px 0", "box-sizing": "border-box" })}
+        style={css({
+          flex: "1 1 320px",
+          "max-width": 380,
+          "min-width": 0,
+          padding: "24px 28px 24px 0",
+          "box-sizing": "border-box",
+        })}
       >
-        <SectionCard eyebrow="DAY" title={`${monthLabel()}${meta().selectedDay}日(${NAMES[(meta().FIRST + meta().selectedDay - 1) % 7]})`}>
-          <div style={css({ display: "flex", "flex-direction": "column", gap: 16, "margin-top": 12 })}>
-            <div style={css({ display: "grid", "grid-template-columns": "repeat(3, minmax(0, 1fr))", gap: 12 })}>
-              <For each={[
-                { label: "収入", value: yen(dt().inc), color: "var(--blue-700)", weight: 600 },
-                { label: "支出", value: yen(dt().exp), color: "var(--text-heading)", weight: 600 },
-                { label: "収支", value: signed(dt().inc - dt().exp), color: "var(--text-heading)", weight: 700 },
-              ]}>
+        <SectionCard
+          eyebrow="DAY"
+          title={`${monthLabel()}${meta().selectedDay}日(${NAMES[(meta().FIRST + meta().selectedDay - 1) % 7]})`}
+        >
+          <div
+            style={css({
+              display: "flex",
+              "flex-direction": "column",
+              gap: 16,
+              "margin-top": 12,
+            })}
+          >
+            <div
+              style={css({
+                display: "grid",
+                "grid-template-columns": "repeat(3, minmax(0, 1fr))",
+                gap: 12,
+              })}
+            >
+              <For
+                each={[
+                  {
+                    label: "収入",
+                    value: yen(dt().inc),
+                    color: "var(--blue-700)",
+                    weight: 600,
+                  },
+                  {
+                    label: "支出",
+                    value: yen(dt().exp),
+                    color: "var(--text-heading)",
+                    weight: 600,
+                  },
+                  {
+                    label: "収支",
+                    value: signed(dt().inc - dt().exp),
+                    color: "var(--text-heading)",
+                    weight: 700,
+                  },
+                ]}
+              >
                 {(s) => (
-                  <div style={css({ display: "flex", "flex-direction": "column", gap: 2 })}>
-                    <span style={css({ "font-size": 12, "letter-spacing": "var(--ls-wide)", color: "var(--text-muted)" })}>{s.label}</span>
-                    <span style={css({ "font-family": "var(--font-numeral)", "font-size": 15, "font-weight": s.weight, color: s.color })}>{s.value}</span>
+                  <div
+                    style={css({
+                      display: "flex",
+                      "flex-direction": "column",
+                      gap: 2,
+                    })}
+                  >
+                    <span
+                      style={css({
+                        "font-size": 12,
+                        "letter-spacing": "var(--ls-wide)",
+                        color: "var(--text-muted)",
+                      })}
+                    >
+                      {s.label}
+                    </span>
+                    <span
+                      style={css({
+                        "font-family": "var(--font-numeral)",
+                        "font-size": 15,
+                        "font-weight": s.weight,
+                        color: s.color,
+                      })}
+                    >
+                      {s.value}
+                    </span>
                   </div>
                 )}
               </For>
@@ -303,12 +460,28 @@ export default function CalendarPage() {
             <div style={css({ display: "flex", "flex-direction": "column" })}>
               <For each={dayEntries()}>
                 {(e) => {
-                  const color = e.isIncome ? "var(--blue-700)" : "var(--text-heading)";
+                  const color = e.isIncome
+                    ? "var(--blue-700)"
+                    : "var(--text-heading)";
                   return (
                     <div
-                      style={css({ display: "flex", "align-items": "center", "justify-content": "space-between", gap: 12, "min-height": 56, "border-top": "1px solid var(--border-default)" })}
+                      style={css({
+                        display: "flex",
+                        "align-items": "center",
+                        "justify-content": "space-between",
+                        gap: 12,
+                        "min-height": 56,
+                        "border-top": "1px solid var(--border-default)",
+                      })}
                     >
-                      <div style={css({ display: "flex", "align-items": "center", gap: 12, "min-width": 0 })}>
+                      <div
+                        style={css({
+                          display: "flex",
+                          "align-items": "center",
+                          gap: 12,
+                          "min-width": 0,
+                        })}
+                      >
                         <span
                           style={css({
                             width: 36,
@@ -322,27 +495,76 @@ export default function CalendarPage() {
                             color: "var(--blue-700)",
                           })}
                         >
-                          <CatIcon name={e.parentName} kMap={cats.kMap} size={18} />
+                          <CatIcon
+                            name={e.parentName}
+                            kMap={cats.kMap}
+                            size={18}
+                          />
                         </span>
-                        <div style={css({ display: "flex", "flex-direction": "column", "min-width": 0 })}>
-                          <span style={css({ "font-size": 15, "font-weight": 500, color: "var(--text-heading)" })}>{e.title}</span>
-                          <span style={css({ "font-size": 12, color: "var(--text-muted)" })}>{e.parentName}</span>
+                        <div
+                          style={css({
+                            display: "flex",
+                            "flex-direction": "column",
+                            "min-width": 0,
+                          })}
+                        >
+                          <span
+                            style={css({
+                              "font-size": 15,
+                              "font-weight": 500,
+                              color: "var(--text-heading)",
+                            })}
+                          >
+                            {e.title}
+                          </span>
+                          <span
+                            style={css({
+                              "font-size": 12,
+                              color: "var(--text-muted)",
+                            })}
+                          >
+                            {e.parentName}
+                          </span>
                         </div>
                       </div>
-                      <span style={css({ "font-family": "var(--font-numeral)", "font-size": 16, "font-weight": 600, color })}>
-                        {e.isIncome ? "+" : "−"}{yen(e.amount)}
+                      <span
+                        style={css({
+                          "font-family": "var(--font-numeral)",
+                          "font-size": 16,
+                          "font-weight": 600,
+                          color,
+                        })}
+                      >
+                        {e.isIncome ? "+" : "−"}
+                        {yen(e.amount)}
                       </span>
                     </div>
                   );
                 }}
               </For>
               <Show when={dayEntries().length === 0}>
-                <p style={css({ margin: 0, padding: "12px 0", "border-top": "1px solid var(--border-default)", "font-size": 14, color: "var(--text-muted)" })}>
+                <p
+                  style={css({
+                    margin: 0,
+                    padding: "12px 0",
+                    "border-top": "1px solid var(--border-default)",
+                    "font-size": 14,
+                    color: "var(--text-muted)",
+                  })}
+                >
                   この日の記録はありません。
                 </p>
               </Show>
             </div>
-            <a href={`/entry?date=${month()}-${String(meta().selectedDay).padStart(2, "0")}`} style={css({ "font-size": 13, "font-weight": 500, color: "var(--brand-primary)", "text-decoration": "none" })}>
+            <a
+              href={`/entry?date=${month()}-${String(meta().selectedDay).padStart(2, "0")}`}
+              style={css({
+                "font-size": 13,
+                "font-weight": 500,
+                color: "var(--brand-primary)",
+                "text-decoration": "none",
+              })}
+            >
               この日に記録を追加
             </a>
           </div>

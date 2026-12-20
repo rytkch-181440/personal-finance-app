@@ -9,7 +9,7 @@ export function SectionCard(
     footer?: JSX.Element;
     flat?: boolean;
     class?: string;
-  } & JSX.HTMLAttributes<HTMLDivElement>
+  } & JSX.HTMLAttributes<HTMLDivElement>,
 ) {
   const [local, rest] = splitProps(props, [
     "eyebrow",
@@ -25,7 +25,7 @@ export function SectionCard(
       class={cn(
         "flex flex-col gap-3 rounded-card bg-card p-8 font-body",
         local.flat ? "border border-border shadow-none" : "shadow-md",
-        local.class
+        local.class,
       )}
       {...rest}
     >
@@ -34,7 +34,9 @@ export function SectionCard(
           {local.eyebrow}
         </span>
       )}
-      {local.title && <h3 class="font-display text-[22px] text-heading">{local.title}</h3>}
+      {local.title && (
+        <h3 class="font-display text-[22px] text-heading">{local.title}</h3>
+      )}
       {local.description && (
         <p class="text-[15px] leading-normal text-muted">{local.description}</p>
       )}

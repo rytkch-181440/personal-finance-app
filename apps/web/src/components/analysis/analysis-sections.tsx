@@ -34,7 +34,11 @@ export function PeriodControls(props: {
       <div class="w-[200px]">
         <FormSelect
           aria-label="期間"
-          options={props.unit === "month" ? props.vm.monthOptions : props.vm.yearOptions}
+          options={
+            props.unit === "month"
+              ? props.vm.monthOptions
+              : props.vm.yearOptions
+          }
           value={props.unit === "month" ? props.month : props.year}
           onChange={(value) =>
             props.unit === "month"
@@ -56,7 +60,10 @@ export function AnalysisSections(props: {
   return (
     <>
       <section aria-label="AIによる分析">
-        <SectionCard eyebrow="AI INSIGHT" title={vm().periodLabel + "の振り返り"}>
+        <SectionCard
+          eyebrow="AI INSIGHT"
+          title={vm().periodLabel + "の振り返り"}
+        >
           <div class="mt-3 flex flex-col gap-3.5">
             <div class="flex items-start gap-3.5">
               <div class="flex size-9 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-700">

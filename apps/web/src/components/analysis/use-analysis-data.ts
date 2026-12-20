@@ -17,7 +17,11 @@ function monthKey(d: Date) {
 
 function summaryRange(): { from: string; to: string } {
   const now = new Date();
-  const from = new Date(now.getFullYear(), now.getMonth() - (WINDOW_MONTHS - 1), 1);
+  const from = new Date(
+    now.getFullYear(),
+    now.getMonth() - (WINDOW_MONTHS - 1),
+    1,
+  );
   return { from: monthKey(from), to: monthKey(now) };
 }
 

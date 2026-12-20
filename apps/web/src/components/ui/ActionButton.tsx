@@ -7,7 +7,8 @@ type Size = "sm" | "md" | "lg";
 const variantClass: Record<Variant, string> = {
   primary: "bg-primary text-white shadow-glow-blue hover:bg-primary-hover",
   accent: "bg-accent text-white shadow-glow-coral hover:bg-accent-hover",
-  secondary: "border border-border bg-card text-heading shadow-sm hover:bg-sunken",
+  secondary:
+    "border border-border bg-card text-heading shadow-sm hover:bg-sunken",
   ghost: "bg-transparent text-heading hover:bg-sunken",
 };
 
@@ -21,7 +22,7 @@ export function ActionButton(
   props: ParentProps<JSX.ButtonHTMLAttributes<HTMLButtonElement>> & {
     variant?: Variant;
     size?: Size;
-  }
+  },
 ) {
   const [local, rest] = splitProps(props, [
     "variant",
@@ -38,7 +39,7 @@ export function ActionButton(
         "disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0",
         variantClass[local.variant ?? "primary"],
         sizeClass[local.size ?? "md"],
-        local.class
+        local.class,
       )}
       {...rest}
     >

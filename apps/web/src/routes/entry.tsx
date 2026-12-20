@@ -74,7 +74,7 @@ export default function EntryPage() {
             type: t.entry_type,
             amt: t.amount,
           };
-        })
+        }),
       );
     } catch {
       // 認証切れなどは apiFetch 側でログインへリダイレクトされる
@@ -91,7 +91,8 @@ export default function EntryPage() {
     list()[0] ?? { name: "", children: [] };
   const effectiveParent = () => cur().name;
   const empty = () => amount() === "" || childId() === null;
-  const path = () => (child() ? `${effectiveParent()} / ${child()}` : effectiveParent());
+  const path = () =>
+    child() ? `${effectiveParent()} / ${child()}` : effectiveParent();
 
   const switchType = (v: string) => {
     const t = v as EntryType;
@@ -157,15 +158,40 @@ export default function EntryPage() {
   return (
     <>
       <main
-        style={css({ flex: "999 1 520px", "min-width": 0, display: "flex", "flex-direction": "column", gap: 20, padding: "24px 28px", "box-sizing": "border-box" })}
+        style={css({
+          flex: "999 1 520px",
+          "min-width": 0,
+          display: "flex",
+          "flex-direction": "column",
+          gap: 20,
+          padding: "24px 28px",
+          "box-sizing": "border-box",
+        })}
       >
-      <header style={css({ display: "flex", "align-items": "center", "justify-content": "space-between", gap: 16, "flex-wrap": "wrap" })}>
-          <h1 style={css({ margin: 0, "font-size": 28, "line-height": 1.25 })}>記録を追加</h1>
+        <header
+          style={css({
+            display: "flex",
+            "align-items": "center",
+            "justify-content": "space-between",
+            gap: 16,
+            "flex-wrap": "wrap",
+          })}
+        >
+          <h1 style={css({ margin: 0, "font-size": 28, "line-height": 1.25 })}>
+            記録を追加
+          </h1>
           <StatusBadge tone="info">{todayLabel()}</StatusBadge>
         </header>
 
         <SectionCard eyebrow="NEW ENTRY" title="金額とカテゴリを選ぶだけ">
-          <div style={css({ display: "flex", "flex-direction": "column", gap: 20, "margin-top": 12 })}>
+          <div
+            style={css({
+              display: "flex",
+              "flex-direction": "column",
+              gap: 20,
+              "margin-top": 12,
+            })}
+          >
             <UnderlineTabs
               tabs={[
                 { label: "支出", value: "expense" },
@@ -178,7 +204,8 @@ export default function EntryPage() {
             <div
               style={css({
                 display: "grid",
-                "grid-template-columns": "repeat(auto-fit, minmax(min(200px, 100%), 1fr))",
+                "grid-template-columns":
+                  "repeat(auto-fit, minmax(min(200px, 100%), 1fr))",
                 gap: 16,
               })}
             >
@@ -187,35 +214,95 @@ export default function EntryPage() {
                 placeholder="0"
                 inputMode="numeric"
                 value={amount()}
-                onInput={(e) => setAmount(e.currentTarget.value.replace(/[^0-9]/g, "").slice(0, 8))}
+                onInput={(e) =>
+                  setAmount(
+                    e.currentTarget.value.replace(/[^0-9]/g, "").slice(0, 8),
+                  )
+                }
               />
-              <FormInput label="日付" type="date" value={date()} onInput={(e) => { setDate(e.currentTarget.value); setSaved(false); }} />
+              <FormInput
+                label="日付"
+                type="date"
+                value={date()}
+                onInput={(e) => {
+                  setDate(e.currentTarget.value);
+                  setSaved(false);
+                }}
+              />
               <FormInput
                 label="メモ（任意）"
                 placeholder="例: ランチ"
                 value={memo()}
-                onInput={(e) => { setMemo(e.currentTarget.value); setSaved(false); }}
+                onInput={(e) => {
+                  setMemo(e.currentTarget.value);
+                  setSaved(false);
+                }}
               />
             </div>
 
-            <section aria-label="カテゴリ" style={css({ display: "flex", "flex-direction": "column", gap: 14 })}>
-              <div style={css({ display: "flex", "align-items": "baseline", "justify-content": "space-between", gap: 12, "flex-wrap": "wrap" })}>
+            <section
+              aria-label="カテゴリ"
+              style={css({
+                display: "flex",
+                "flex-direction": "column",
+                gap: 14,
+              })}
+            >
+              <div
+                style={css({
+                  display: "flex",
+                  "align-items": "baseline",
+                  "justify-content": "space-between",
+                  gap: 12,
+                  "flex-wrap": "wrap",
+                })}
+              >
                 <h2 style={css({ margin: 0, "font-size": 16 })}>カテゴリ</h2>
-                <a href="/categories" style={css({ "font-size": 13, "font-weight": 500, color: "var(--brand-primary)", "text-decoration": "none" })}>
+                <a
+                  href="/categories"
+                  style={css({
+                    "font-size": 13,
+                    "font-weight": 500,
+                    color: "var(--brand-primary)",
+                    "text-decoration": "none",
+                  })}
+                >
                   カテゴリを編集
                 </a>
               </div>
 
-              <div style={css({ display: "flex", "flex-direction": "column", gap: 8 })}>
-                <span style={css({ "font-size": 12, "letter-spacing": "var(--ls-wide)", color: "var(--text-muted)" })}>大分類</span>
-                <div style={css({ display: "flex", "flex-wrap": "wrap", gap: 8 })}>
+              <div
+                style={css({
+                  display: "flex",
+                  "flex-direction": "column",
+                  gap: 8,
+                })}
+              >
+                <span
+                  style={css({
+                    "font-size": 12,
+                    "letter-spacing": "var(--ls-wide)",
+                    color: "var(--text-muted)",
+                  })}
+                >
+                  大分類
+                </span>
+                <div
+                  style={css({ display: "flex", "flex-wrap": "wrap", gap: 8 })}
+                >
                   <For each={list()}>
                     {(p) => (
                       <SelectableTag
                         selected={p.name === cur().name}
                         onClick={() => selectParent(p.name)}
                       >
-                        <span style={css({ display: "inline-flex", "align-items": "center", gap: 6 })}>
+                        <span
+                          style={css({
+                            display: "inline-flex",
+                            "align-items": "center",
+                            gap: 6,
+                          })}
+                        >
                           <CatIcon name={p.name} kMap={kMap()} size={16} />
                           {p.name}
                         </span>
@@ -225,11 +312,31 @@ export default function EntryPage() {
                 </div>
               </div>
 
-              <div style={css({ display: "flex", "flex-direction": "column", gap: 8 })}>
-                <span style={css({ "font-size": 12, "letter-spacing": "var(--ls-wide)", color: "var(--text-muted)" })}>
+              <div
+                style={css({
+                  display: "flex",
+                  "flex-direction": "column",
+                  gap: 8,
+                })}
+              >
+                <span
+                  style={css({
+                    "font-size": 12,
+                    "letter-spacing": "var(--ls-wide)",
+                    color: "var(--text-muted)",
+                  })}
+                >
                   小分類（{cur().name}）
                 </span>
-                <div style={css({ display: "flex", "flex-wrap": "wrap", gap: 8, "min-height": 36, "align-items": "center" })}>
+                <div
+                  style={css({
+                    display: "flex",
+                    "flex-wrap": "wrap",
+                    gap: 8,
+                    "min-height": 36,
+                    "align-items": "center",
+                  })}
+                >
                   <For each={cur().children ?? []}>
                     {(c) => {
                       const cn = typeof c === "string" ? c : c.name;
@@ -240,8 +347,18 @@ export default function EntryPage() {
                           selected={child() === cn}
                           onClick={() => selectChild(cn, cid)}
                         >
-                          <span style={css({ display: "inline-flex", "align-items": "center", gap: 6 })}>
-                            <CatIcon name={cn} kMap={{ [cn]: ci ?? "", ...kMap() }} size={16} />
+                          <span
+                            style={css({
+                              display: "inline-flex",
+                              "align-items": "center",
+                              gap: 6,
+                            })}
+                          >
+                            <CatIcon
+                              name={cn}
+                              kMap={{ [cn]: ci ?? "", ...kMap() }}
+                              size={16}
+                            />
                             {cn}
                           </span>
                         </SelectableTag>
@@ -249,7 +366,14 @@ export default function EntryPage() {
                     }}
                   </For>
                   <Show when={(cur().children ?? []).length === 0}>
-                    <span style={css({ "font-size": 13, color: "var(--text-muted)" })}>この大分類には小分類がありません。カテゴリ設定で追加してください。</span>
+                    <span
+                      style={css({
+                        "font-size": 13,
+                        color: "var(--text-muted)",
+                      })}
+                    >
+                      この大分類には小分類がありません。カテゴリ設定で追加してください。
+                    </span>
                   </Show>
                 </div>
               </div>
@@ -265,8 +389,19 @@ export default function EntryPage() {
                 "padding-top": 4,
               })}
             >
-              <div style={css({ display: "flex", "align-items": "center", gap: 8, "flex-wrap": "wrap" })}>
-                <span style={css({ "font-size": 13, color: "var(--text-muted)" })}>選択中</span>
+              <div
+                style={css({
+                  display: "flex",
+                  "align-items": "center",
+                  gap: 8,
+                  "flex-wrap": "wrap",
+                })}
+              >
+                <span
+                  style={css({ "font-size": 13, color: "var(--text-muted)" })}
+                >
+                  選択中
+                </span>
                 <StatusBadge tone="info">{path()}</StatusBadge>
                 <Show when={saved()}>
                   <StatusBadge tone="success">記録しました</StatusBadge>
@@ -275,25 +410,66 @@ export default function EntryPage() {
                   {(err) => <StatusBadge tone="danger">{err()}</StatusBadge>}
                 </Show>
               </div>
-              <ActionButton variant="primary" size="lg" disabled={empty() || saving()} onClick={save}>
-                {saving() ? "記録中…" : type() === "expense" ? "支出を記録する" : "収入を記録する"}
+              <ActionButton
+                variant="primary"
+                size="lg"
+                disabled={empty() || saving()}
+                onClick={save}
+              >
+                {saving()
+                  ? "記録中…"
+                  : type() === "expense"
+                    ? "支出を記録する"
+                    : "収入を記録する"}
               </ActionButton>
             </div>
           </div>
         </SectionCard>
       </main>
 
-      <aside aria-label="今日の記録" style={css({ flex: "1 1 320px", "max-width": 380, "min-width": 0, padding: "24px 28px 24px 0", "box-sizing": "border-box" })}>
+      <aside
+        aria-label="今日の記録"
+        style={css({
+          flex: "1 1 320px",
+          "max-width": 380,
+          "min-width": 0,
+          padding: "24px 28px 24px 0",
+          "box-sizing": "border-box",
+        })}
+      >
         <SectionCard eyebrow="TODAY" title="今日の記録">
-          <div style={css({ display: "flex", "flex-direction": "column", "margin-top": 8 })}>
+          <div
+            style={css({
+              display: "flex",
+              "flex-direction": "column",
+              "margin-top": 8,
+            })}
+          >
             <For each={entries()}>
               {(e) => {
-                const color = e.type === "income" ? "var(--blue-600)" : "var(--text-heading)";
+                const color =
+                  e.type === "income"
+                    ? "var(--blue-600)"
+                    : "var(--text-heading)";
                 return (
                   <div
-                    style={css({ display: "flex", "align-items": "center", "justify-content": "space-between", gap: 12, "min-height": 60, "border-top": "1px solid var(--border-default)" })}
+                    style={css({
+                      display: "flex",
+                      "align-items": "center",
+                      "justify-content": "space-between",
+                      gap: 12,
+                      "min-height": 60,
+                      "border-top": "1px solid var(--border-default)",
+                    })}
                   >
-                    <div style={css({ display: "flex", "align-items": "center", gap: 10, "min-width": 0 })}>
+                    <div
+                      style={css({
+                        display: "flex",
+                        "align-items": "center",
+                        gap: 10,
+                        "min-width": 0,
+                      })}
+                    >
                       <span
                         style={css({
                           width: 36,
@@ -309,20 +485,56 @@ export default function EntryPage() {
                       >
                         <CatIcon name={e.leafName} kMap={kMap()} size={18} />
                       </span>
-                      <div style={css({ display: "flex", "flex-direction": "column", "min-width": 0 })}>
-                        <span style={css({ "font-size": 15, "font-weight": 500, color: "var(--text-heading)" })}>{e.memo}</span>
-                        <span style={css({ "font-size": 12, color: "var(--text-muted)" })}>{e.path}</span>
+                      <div
+                        style={css({
+                          display: "flex",
+                          "flex-direction": "column",
+                          "min-width": 0,
+                        })}
+                      >
+                        <span
+                          style={css({
+                            "font-size": 15,
+                            "font-weight": 500,
+                            color: "var(--text-heading)",
+                          })}
+                        >
+                          {e.memo}
+                        </span>
+                        <span
+                          style={css({
+                            "font-size": 12,
+                            color: "var(--text-muted)",
+                          })}
+                        >
+                          {e.path}
+                        </span>
                       </div>
                     </div>
-                    <span style={css({ "font-family": "var(--font-numeral)", "font-size": 16, "font-weight": 600, color })}>
-                      {e.type === "income" ? "+" : "−"}{yen(e.amt)}
+                    <span
+                      style={css({
+                        "font-family": "var(--font-numeral)",
+                        "font-size": 16,
+                        "font-weight": 600,
+                        color,
+                      })}
+                    >
+                      {e.type === "income" ? "+" : "−"}
+                      {yen(e.amt)}
                     </span>
                   </div>
                 );
               }}
             </For>
             <Show when={!loading() && entries().length === 0}>
-              <p style={css({ margin: 0, padding: "12px 0", "font-size": 14, color: "var(--text-muted)" })}>
+              <p
+                style={css({
+                  margin: 0,
+                  padding: "12px 0",
+                  "font-size": 14,
+                  color: "var(--text-muted)",
+                })}
+              >
                 今日はまだ記録がありません。
               </p>
             </Show>

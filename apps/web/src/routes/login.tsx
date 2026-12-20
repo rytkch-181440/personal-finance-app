@@ -23,7 +23,7 @@ export default function LoginPage() {
       setError(
         err instanceof ApiError && err.status === 401
           ? "メールアドレスまたはパスワードが正しくありません。"
-          : "ログインに失敗しました。時間をおいて再度お試しください。"
+          : "ログインに失敗しました。時間をおいて再度お試しください。",
       );
     } finally {
       setBusy(false);
@@ -51,7 +51,12 @@ export default function LoginPage() {
             onInput={(e) => setPassword(e.currentTarget.value)}
           />
           {error() && <p class="text-sm text-danger">{error()}</p>}
-          <ActionButton variant="primary" size="lg" type="submit" disabled={busy()}>
+          <ActionButton
+            variant="primary"
+            size="lg"
+            type="submit"
+            disabled={busy()}
+          >
             {busy() ? "ログイン中…" : "ログイン"}
           </ActionButton>
         </form>

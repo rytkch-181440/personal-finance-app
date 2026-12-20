@@ -1,4 +1,7 @@
-import { iconFor, type StoredCats } from "@/components/categories/category-icon";
+import {
+  iconFor,
+  type StoredCats,
+} from "@/components/categories/category-icon";
 import type { LucideIcon } from "lucide-solid";
 import type { Category, EntryType, MonthlyTotal } from "@/lib/api/types";
 
@@ -60,7 +63,7 @@ function monthWindow(): string[] {
  */
 export function buildAnalysisData(
   totals: MonthlyTotal[],
-  categories: Category[]
+  categories: Category[],
 ): AnalysisData {
   const sorted = (a: Category, b: Category) =>
     a.sort_order - b.sort_order || a.name.localeCompare(b.name, "ja");
@@ -157,7 +160,9 @@ export function computeViewModel(p: ViewModelParams) {
   const nMonths = to - from + 1;
   const periodLabel = isMonth
     ? MONTHS[idx].label
-    : year + "年" + (to - from + 1 < 12 ? "（" + (to - from + 1) + "ヶ月分）" : "");
+    : year +
+      "年" +
+      (to - from + 1 < 12 ? "（" + (to - from + 1) + "ヶ月分）" : "");
   const fi = CATS.indexOf(filter);
   const catMode = fi >= 0;
 
@@ -177,20 +182,35 @@ export function computeViewModel(p: ViewModelParams) {
   const chartAria =
     (catMode ? filter + "の月別支出。" : "収入と支出の月別推移。") +
     rows
-      .map((m) =>
-        m.short +
-        (catMode ? " " + yen(m.cats[fi]) : " 収入" + yen(m.inc) + " 支出" + yen(m.exp))
+      .map(
+        (m) =>
+          m.short +
+          (catMode
+            ? " " + yen(m.cats[fi])
+            : " 収入" + yen(m.inc) + " 支出" + yen(m.exp)),
       )
       .join("、") +
     "。";
-  let chartNote = rows.some((m) => m.partial) ? "最新月は集計途中のデータです。" : "";
+  let chartNote = rows.some((m) => m.partial)
+    ? "最新月は集計途中のデータです。"
+    : "";
   if (catMode) {
     const avgC = rows.reduce((a, m) => a + m.cats[fi], 0) / rows.length;
-    chartNote = (chartNote ? chartNote + " " : "") + "表示期間の月平均は" + yen(avgC) + "です。";
+    chartNote =
+      (chartNote ? chartNote + " " : "") +
+      "表示期間の月平均は" +
+      yen(avgC) +
+      "です。";
   }
 
   /* 内訳円グラフ */
-  const PAL = ["var(--blue-600)", "var(--coral-500)", "var(--teal-600)", "var(--amber-500)", "var(--ink-300)"];
+  const PAL = [
+    "var(--blue-600)",
+    "var(--coral-500)",
+    "var(--teal-600)",
+    "var(--amber-500)",
+    "var(--ink-300)",
+  ];
   let parts: { label: string; v: number }[];
   let pieBase = cur.exp;
   let pieTitle = "支出の内訳";
@@ -198,11 +218,13 @@ export function computeViewModel(p: ViewModelParams) {
   let pieCenterValue = yen(cur.exp);
   if (!catMode) {
     const order = CATS.map((c, ci) => ({ label: c, v: cur.cats[ci] })).sort(
-      (a, b) => b.v - a.v
+      (a, b) => b.v - a.v,
     );
     const top = order.slice(0, 4);
     const rest = order.slice(4).reduce((a, x) => a + x.v, 0);
-    parts = top.concat([{ label: "その他 " + (order.length - 4) + "カテゴリ", v: rest }]);
+    parts = top.concat([
+      { label: "その他 " + (order.length - 4) + "カテゴリ", v: rest },
+    ]);
   } else {
     const total = cur.cats[fi];
     pieBase = total;
@@ -212,14 +234,24 @@ export function computeViewModel(p: ViewModelParams) {
     const children = data.parents[fi]?.children ?? [];
     parts = children.map((c) => ({
       label: c.name,
-      v: MONTHS.slice(from, to + 1).reduce((a, m) => a + (m.childMap[c.id] ?? 0), 0),
+      v: MONTHS.slice(from, to + 1).reduce(
+        (a, m) => a + (m.childMap[c.id] ?? 0),
+        0,
+      ),
     }));
   }
   let g = 0;
   const stops: string[] = [];
   parts.forEach((p, i) => {
     const w = pieBase ? (p.v / pieBase) * 100 : 0;
-    stops.push(PAL[i % PAL.length] + " " + g.toFixed(2) + "% " + (g + w).toFixed(2) + "%");
+    stops.push(
+      PAL[i % PAL.length] +
+        " " +
+        g.toFixed(2) +
+        "% " +
+        (g + w).toFixed(2) +
+        "%",
+    );
     g += w;
   });
   const pieGradient = parts.length
@@ -236,13 +268,17 @@ export function computeViewModel(p: ViewModelParams) {
   const fixedIdx = CATS.indexOf(FIXED_PARENT_NAME);
   const VAR = CATS.map((_, i) => i).filter((i) => i !== fixedIdx);
   const argmax = (arr: number[], idxs: number[]) =>
-    idxs.reduce<number | null>((b, i) => (b === null || arr[i] > arr[b] ? i : b), null);
+    idxs.reduce<number | null>(
+      (b, i) => (b === null || arr[i] > arr[b] ? i : b),
+      null,
+    );
   const paras: string[] = [];
   if (isMonth) {
     const m = MONTHS[idx];
     const others = MONTHS.filter((x) => !x.partial && x.mi !== idx);
     const denom = others.length || 1;
-    const avg = (ci: number) => others.reduce((a, x) => a + x.cats[ci], 0) / denom;
+    const avg = (ci: number) =>
+      others.reduce((a, x) => a + x.cats[ci], 0) / denom;
     const avgShare = (ci: number) =>
       (others.reduce((a, x) => a + x.cats[ci] / (x.exp || 1), 0) / denom) * 100;
     if (catMode) {
@@ -259,7 +295,7 @@ export function computeViewModel(p: ViewModelParams) {
             Math.abs(Math.round(r)) +
             "%" +
             (r >= 0 ? "多い" : "少ない") +
-            "です。"
+            "です。",
         );
       } else {
         const sh = (m.cats[fi] / (m.exp || 1)) * 100;
@@ -269,7 +305,7 @@ export function computeViewModel(p: ViewModelParams) {
             sh.toFixed(1) +
             "%を占めています（他の月の平均は" +
             avgShare(fi).toFixed(1) +
-            "%）。"
+            "%）。",
         );
       }
     }
@@ -295,10 +331,18 @@ export function computeViewModel(p: ViewModelParams) {
           Math.round(b.r * 100) +
           "%）上回っています。";
         if (l.r <= -0.2 && l.d <= -2000 && l.ci !== b.ci)
-          t += "一方で、" + CATS[l.ci] + "は平均より" + yen(-l.d) + "少なく抑えられています。";
+          t +=
+            "一方で、" +
+            CATS[l.ci] +
+            "は平均より" +
+            yen(-l.d) +
+            "少なく抑えられています。";
         paras.push(t);
       } else {
-        paras.push(m.short + "は、どのカテゴリも他の月と同じくらいの支出で、落ち着いた月でした。");
+        paras.push(
+          m.short +
+            "は、どのカテゴリも他の月と同じくらいの支出で、落ち着いた月でした。",
+        );
       }
     } else {
       let best: { ci: number; d: number } | null = null;
@@ -316,18 +360,27 @@ export function computeViewModel(p: ViewModelParams) {
             ((m.cats[b.ci] / (m.exp || 1)) * 100).toFixed(1) +
             "%を占め、他の月の平均" +
             avgShare(b.ci).toFixed(1) +
-            "%より高めです。"
+            "%より高めです。",
         );
       } else {
-        paras.push(m.short + "は集計途中で、カテゴリごとのバランスは他の月とほぼ同じ傾向です。");
+        paras.push(
+          m.short +
+            "は集計途中で、カテゴリごとのバランスは他の月とほぼ同じ傾向です。",
+        );
       }
     }
-    const topAll = argmax(m.cats, CATS.map((c, i) => i)) as number;
+    const topAll = argmax(
+      m.cats,
+      CATS.map((c, i) => i),
+    ) as number;
     const pc = Math.round((m.cats[topAll] / (m.exp || 1)) * 100);
     paras.push(
       topAll === fixedIdx
-        ? CATS[topAll] + "が支出の" + pc + "%を占めていますが、固定費なのでいつもどおりです。"
-        : CATS[topAll] + "が支出の" + pc + "%を占める月でした。"
+        ? CATS[topAll] +
+            "が支出の" +
+            pc +
+            "%を占めていますが、固定費なのでいつもどおりです。"
+        : CATS[topAll] + "が支出の" + pc + "%を占める月でした。",
     );
     if (m.bonus > 0) {
       const vt = argmax(m.cats, VAR) as number;
@@ -337,7 +390,7 @@ export function computeViewModel(p: ViewModelParams) {
           yen(m.bonus) +
           "）が入りました。" +
           CATS[vt] +
-          "の支出が大きめですが、自分へのご褒美として奮発したのなら、いい使い方だと思います！"
+          "の支出が大きめですが、自分へのご褒美として奮発したのなら、いい使い方だと思います！",
       );
     }
     const prev = MONTHS[idx - 1];
@@ -352,7 +405,7 @@ export function computeViewModel(p: ViewModelParams) {
           r0.toFixed(1) +
           "%）より" +
           (r1 >= r0 ? "高く" : "低く") +
-          "なっています。"
+          "なっています。",
       );
     }
   } else {
@@ -373,7 +426,11 @@ export function computeViewModel(p: ViewModelParams) {
       if (from >= 12) {
         const pr = agg(MONTHS, from - 12, to - 12);
         const r = pr.cats[fi] ? ((tot - pr.cats[fi]) / pr.cats[fi]) * 100 : 0;
-        t += "前年の同じ期間より" + Math.abs(Math.round(r)) + "%" + (r >= 0 ? "増えています。" : "減っています。");
+        t +=
+          "前年の同じ期間より" +
+          Math.abs(Math.round(r)) +
+          "%" +
+          (r >= 0 ? "増えています。" : "減っています。");
       }
       paras.push(t);
     }
@@ -402,7 +459,7 @@ export function computeViewModel(p: ViewModelParams) {
           CATS[dnn.ci] +
           "が" +
           yen(-dnn.d) +
-          "減っています。"
+          "減っています。",
       );
     }
     const done = rowsY.filter((m) => !m.partial);
@@ -417,7 +474,9 @@ export function computeViewModel(p: ViewModelParams) {
           "）で、" +
           CATS[mxTop] +
           "が目立ちました。" +
-          (mx.bonus > 0 ? "賞与が入った月なので、ご褒美の支出と考えれば納得です。" : "")
+          (mx.bonus > 0
+            ? "賞与が入った月なので、ご褒美の支出と考えれば納得です。"
+            : ""),
       );
     }
     const bm = rowsY.filter((m) => m.bonus > 0);
@@ -427,12 +486,15 @@ export function computeViewModel(p: ViewModelParams) {
           bm.map((m) => m.short).join("・") +
           "に入り、合計" +
           yen(bm.reduce((a, m) => a + m.bonus, 0)) +
-          "でした。"
+          "でした。",
       );
     }
     const bs = done.reduce(
-      (b, m) => (!b || (m.inc - m.exp) / (m.inc || 1) > (b.inc - b.exp) / (b.inc || 1) ? m : b),
-      done[0]
+      (b, m) =>
+        !b || (m.inc - m.exp) / (m.inc || 1) > (b.inc - b.exp) / (b.inc || 1)
+          ? m
+          : b,
+      done[0],
     );
     if (bs) {
       paras.push(
@@ -442,7 +504,7 @@ export function computeViewModel(p: ViewModelParams) {
           (((bs.inc - bs.exp) / (bs.inc || 1)) * 100).toFixed(1) +
           "%）。期間の貯蓄率は" +
           (((cur.inc - cur.exp) / (cur.inc || 1)) * 100).toFixed(1) +
-          "%です。"
+          "%です。",
       );
     }
   }
@@ -517,7 +579,11 @@ export function computeViewModel(p: ViewModelParams) {
     netTotal: signed(cur.inc - cur.exp),
     filterTags: [
       { label: "全体", selected: !catMode, icon: null as LucideIcon | null },
-      ...CATS.map((c) => ({ label: c, selected: filter === c, icon: iconFor(c, kMap) })),
+      ...CATS.map((c) => ({
+        label: c,
+        selected: filter === c,
+        icon: iconFor(c, kMap),
+      })),
     ],
     showDiff,
     diffs,
@@ -527,7 +593,9 @@ export function computeViewModel(p: ViewModelParams) {
     ],
     quickCats: qlist.map((c) => ({
       label: c,
-      selected: cat === c || (cat === "" && c === (type === "expense" ? "食費" : "給与")),
+      selected:
+        cat === c ||
+        (cat === "" && c === (type === "expense" ? "食費" : "給与")),
       Icon: iconFor(c, kMap),
     })),
     saveLabel: type === "expense" ? "支出を記録する" : "収入を記録する",

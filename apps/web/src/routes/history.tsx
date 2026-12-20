@@ -1,4 +1,11 @@
-import { createEffect, createMemo, createSignal, For, onCleanup, Show } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  For,
+  onCleanup,
+  Show,
+} from "solid-js";
 import { SectionCard } from "@/components/ui/SectionCard";
 import { FormSelect } from "@/components/ui/FormSelect";
 import { UnderlineTabs } from "@/components/ui/UnderlineTabs";
@@ -71,7 +78,9 @@ export default function HistoryPage() {
       })
       .catch((e) => {
         if (!cancelled)
-          setFetchError(e instanceof Error ? e.message : "取得に失敗しました。");
+          setFetchError(
+            e instanceof Error ? e.message : "取得に失敗しました。",
+          );
       });
     onCleanup(() => {
       cancelled = true;
@@ -102,7 +111,7 @@ export default function HistoryPage() {
       .map(([date, dayRows]) => {
         const sum = dayRows.reduce(
           (a, r) => a + (r.type === "income" ? r.amt : -r.amt),
-          0
+          0,
         );
         return {
           date: dayLabel(date),
@@ -130,10 +139,28 @@ export default function HistoryPage() {
   return (
     <>
       <main
-        style={css({ flex: "999 1 520px", "min-width": 0, display: "flex", "flex-direction": "column", gap: 20, padding: "24px 28px", "box-sizing": "border-box" })}
+        style={css({
+          flex: "999 1 520px",
+          "min-width": 0,
+          display: "flex",
+          "flex-direction": "column",
+          gap: 20,
+          padding: "24px 28px",
+          "box-sizing": "border-box",
+        })}
       >
-        <header style={css({ display: "flex", "align-items": "center", "justify-content": "space-between", gap: 16, "flex-wrap": "wrap" })}>
-          <h1 style={css({ margin: 0, "font-size": 28, "line-height": 1.25 })}>履歴</h1>
+        <header
+          style={css({
+            display: "flex",
+            "align-items": "center",
+            "justify-content": "space-between",
+            gap: 16,
+            "flex-wrap": "wrap",
+          })}
+        >
+          <h1 style={css({ margin: 0, "font-size": 28, "line-height": 1.25 })}>
+            履歴
+          </h1>
           <div style={css({ width: 200 })}>
             <FormSelect
               aria-label="月"
@@ -145,15 +172,36 @@ export default function HistoryPage() {
         </header>
 
         <Show when={fetchError()}>
-          {(err) => <p style={css({ margin: 0, "font-size": 14, color: "var(--red-600)" })}>{err()}</p>}
+          {(err) => (
+            <p
+              style={css({
+                margin: 0,
+                "font-size": 14,
+                color: "var(--red-600)",
+              })}
+            >
+              {err()}
+            </p>
+          )}
         </Show>
 
         <section
           aria-label="今月のサマリー"
-          style={css({ display: "grid", "grid-template-columns": "repeat(auto-fit, minmax(min(180px, 100%), 1fr))", gap: 16 })}
+          style={css({
+            display: "grid",
+            "grid-template-columns":
+              "repeat(auto-fit, minmax(min(180px, 100%), 1fr))",
+            gap: 16,
+          })}
         >
-          <SectionCard eyebrow={`${monthLabel()}の収入`} title={yen(summary().inc)} />
-          <SectionCard eyebrow={`${monthLabel()}の支出`} title={yen(summary().exp)} />
+          <SectionCard
+            eyebrow={`${monthLabel()}の収入`}
+            title={yen(summary().inc)}
+          />
+          <SectionCard
+            eyebrow={`${monthLabel()}の支出`}
+            title={yen(summary().exp)}
+          />
           <SectionCard
             eyebrow={`${monthLabel()}の収支`}
             title={(summary().net < 0 ? "−" : "+") + yen(summary().net)}
@@ -174,29 +222,84 @@ export default function HistoryPage() {
 
         <section
           aria-label="記録の一覧"
-          style={css({ display: "grid", "grid-template-columns": "repeat(auto-fit, minmax(min(340px, 100%), 1fr))", gap: 20, "align-items": "start" })}
+          style={css({
+            display: "grid",
+            "grid-template-columns":
+              "repeat(auto-fit, minmax(min(340px, 100%), 1fr))",
+            gap: 20,
+            "align-items": "start",
+          })}
         >
           <For each={groups()}>
             {(g) => (
-              <div style={css({ display: "flex", "flex-direction": "column", gap: 8 })}>
-                <div style={css({ display: "flex", "align-items": "baseline", "justify-content": "space-between", padding: "0 4px" })}>
-                  <h2 style={css({ margin: 0, "font-family": "var(--font-numeral)", "font-size": 14, "font-weight": 600, "letter-spacing": "var(--ls-wide)", color: "var(--text-body)" })}>
+              <div
+                style={css({
+                  display: "flex",
+                  "flex-direction": "column",
+                  gap: 8,
+                })}
+              >
+                <div
+                  style={css({
+                    display: "flex",
+                    "align-items": "baseline",
+                    "justify-content": "space-between",
+                    padding: "0 4px",
+                  })}
+                >
+                  <h2
+                    style={css({
+                      margin: 0,
+                      "font-family": "var(--font-numeral)",
+                      "font-size": 14,
+                      "font-weight": 600,
+                      "letter-spacing": "var(--ls-wide)",
+                      color: "var(--text-body)",
+                    })}
+                  >
                     {g.date}
                   </h2>
-                  <span style={css({ "font-family": "var(--font-numeral)", "font-size": 14, "font-weight": 500, color: "var(--text-muted)" })}>
+                  <span
+                    style={css({
+                      "font-family": "var(--font-numeral)",
+                      "font-size": 14,
+                      "font-weight": 500,
+                      color: "var(--text-muted)",
+                    })}
+                  >
                     {g.total}
                   </span>
                 </div>
                 <SectionCard flat>
-                  <div style={css({ display: "flex", "flex-direction": "column" })}>
+                  <div
+                    style={css({ display: "flex", "flex-direction": "column" })}
+                  >
                     <For each={g.rows}>
                       {(r) => {
-                        const color = r.type === "income" ? "var(--blue-600)" : "var(--text-heading)";
+                        const color =
+                          r.type === "income"
+                            ? "var(--blue-600)"
+                            : "var(--text-heading)";
                         return (
                           <div
-                            style={css({ display: "flex", "align-items": "center", "justify-content": "space-between", gap: 12, "min-height": 56, padding: "6px 0", "border-top": "1px solid var(--border-default)" })}
+                            style={css({
+                              display: "flex",
+                              "align-items": "center",
+                              "justify-content": "space-between",
+                              gap: 12,
+                              "min-height": 56,
+                              padding: "6px 0",
+                              "border-top": "1px solid var(--border-default)",
+                            })}
                           >
-                            <div style={css({ display: "flex", "align-items": "center", gap: 12, "min-width": 0 })}>
+                            <div
+                              style={css({
+                                display: "flex",
+                                "align-items": "center",
+                                gap: 12,
+                                "min-width": 0,
+                              })}
+                            >
                               <span
                                 style={css({
                                   width: 36,
@@ -210,15 +313,48 @@ export default function HistoryPage() {
                                   color: "var(--blue-700)",
                                 })}
                               >
-                                <CatIcon name={r.iconName} kMap={cats.kMap} size={18} />
+                                <CatIcon
+                                  name={r.iconName}
+                                  kMap={cats.kMap}
+                                  size={18}
+                                />
                               </span>
-                              <div style={css({ display: "flex", "flex-direction": "column", "min-width": 0 })}>
-                                <span style={css({ "font-size": 15, "font-weight": 500, color: "var(--text-heading)" })}>{r.memo}</span>
-                                <span style={css({ "font-size": 12, color: "var(--text-muted)" })}>{r.cat}</span>
+                              <div
+                                style={css({
+                                  display: "flex",
+                                  "flex-direction": "column",
+                                  "min-width": 0,
+                                })}
+                              >
+                                <span
+                                  style={css({
+                                    "font-size": 15,
+                                    "font-weight": 500,
+                                    color: "var(--text-heading)",
+                                  })}
+                                >
+                                  {r.memo}
+                                </span>
+                                <span
+                                  style={css({
+                                    "font-size": 12,
+                                    color: "var(--text-muted)",
+                                  })}
+                                >
+                                  {r.cat}
+                                </span>
                               </div>
                             </div>
-                            <span style={css({ "font-family": "var(--font-numeral)", "font-size": 16, "font-weight": 600, color })}>
-                              {r.type === "income" ? "+" : "−"}{yen(r.amt)}
+                            <span
+                              style={css({
+                                "font-family": "var(--font-numeral)",
+                                "font-size": 16,
+                                "font-weight": 600,
+                                color,
+                              })}
+                            >
+                              {r.type === "income" ? "+" : "−"}
+                              {yen(r.amt)}
                             </span>
                           </div>
                         );
@@ -230,7 +366,13 @@ export default function HistoryPage() {
             )}
           </For>
           <Show when={!cats.loading && groups().length === 0}>
-            <p style={css({ margin: 0, "font-size": 14, color: "var(--text-muted)" })}>
+            <p
+              style={css({
+                margin: 0,
+                "font-size": 14,
+                color: "var(--text-muted)",
+              })}
+            >
               この月の記録はありません。
             </p>
           </Show>

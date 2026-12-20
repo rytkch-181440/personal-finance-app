@@ -17,7 +17,7 @@ export function createCategory(body: {
 
 export function updateCategory(
   id: string,
-  body: { name?: string; icon?: string | null; sort_order?: number }
+  body: { name?: string; icon?: string | null; sort_order?: number },
 ): Promise<Category> {
   return apiFetch<Category>(`/categories/${id}`, { method: "PATCH", body });
 }

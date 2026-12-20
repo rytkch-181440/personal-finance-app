@@ -72,12 +72,7 @@ const SPEECH_MESSAGES = [
 ];
 
 type WalkerAction =
-  | "WALK_RIGHT"
-  | "WALK_LEFT"
-  | "WALK_UP"
-  | "WALK_DOWN"
-  | "IDLE"
-  | "HAPPY";
+  "WALK_RIGHT" | "WALK_LEFT" | "WALK_UP" | "WALK_DOWN" | "IDLE" | "HAPPY";
 
 function isWalking(action: WalkerAction) {
   return (
@@ -189,7 +184,9 @@ function useUmaneyWalker(stageWidth: () => number, stageHeight: () => number) {
     if (current === "HAPPY") return;
 
     const duration =
-      current === "IDLE" ? 2000 + Math.random() * 2200 : 2800 + Math.random() * 3600;
+      current === "IDLE"
+        ? 2000 + Math.random() * 2200
+        : 2800 + Math.random() * 3600;
 
     const timer = setTimeout(() => {
       const { x, y } = state;
@@ -237,7 +234,8 @@ function useUmaneyWalker(stageWidth: () => number, stageHeight: () => number) {
   const triggerHappy = (customMessage?: string) => {
     setAction("HAPPY");
     setSpeech(
-      customMessage || SPEECH_MESSAGES[Math.floor(Math.random() * SPEECH_MESSAGES.length)]
+      customMessage ||
+        SPEECH_MESSAGES[Math.floor(Math.random() * SPEECH_MESSAGES.length)],
     );
 
     setTimeout(() => {
@@ -303,7 +301,10 @@ export function UmaneyWalker() {
     onCleanup(() => window.removeEventListener("resize", updateSize));
   });
 
-  const walker = useUmaneyWalker(() => stageSize().width, () => stageSize().height);
+  const walker = useUmaneyWalker(
+    () => stageSize().width,
+    () => stageSize().height,
+  );
   const FrameIcon = () => FRAME_ICONS[walker.currentFrameKey];
 
   // 画面上端付近では吹き出しを下に表示して見切れを防止

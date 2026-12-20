@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 export function SelectableTag(
   props: JSX.ButtonHTMLAttributes<HTMLButtonElement> & {
     selected?: boolean;
-  }
+  },
 ) {
   const [local, rest] = splitProps(props, ["selected", "class", "children"]);
   return (
@@ -15,7 +15,7 @@ export function SelectableTag(
         local.selected
           ? "border-primary bg-blue-100 text-primary"
           : "border-border bg-card text-body",
-        local.class
+        local.class,
       )}
       {...rest}
     >

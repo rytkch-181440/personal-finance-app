@@ -1,4 +1,3 @@
-
 import {
   Banknote,
   BookOpen,
@@ -111,7 +110,10 @@ export function buildCatTree(categories: Category[]): StoredCats {
   const byType = (t: EntryType) =>
     categories
       .filter((c) => c.type === t)
-      .sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name, "ja"));
+      .sort(
+        (a, b) =>
+          a.sort_order - b.sort_order || a.name.localeCompare(b.name, "ja"),
+      );
 
   for (const t of ["expense", "income"] as const) {
     const items = byType(t);
@@ -130,10 +132,13 @@ export function buildCatTree(categories: Category[]): StoredCats {
 
 /** カテゴリID → 表示情報（名前・大分類名・type）のマップを作る */
 export function buildCatInfo(
-  categories: Category[]
+  categories: Category[],
 ): Record<string, { name: string; parentName: string; type: EntryType }> {
   const byId = new Map(categories.map((c) => [c.id, c]));
-  const info: Record<string, { name: string; parentName: string; type: EntryType }> = {};
+  const info: Record<
+    string,
+    { name: string; parentName: string; type: EntryType }
+  > = {};
   for (const c of categories) {
     const parent = c.parent_id ? byId.get(c.parent_id) : undefined;
     info[c.id] = {
@@ -155,7 +160,7 @@ export function buildKMap(tree: StoredCats | null): Record<string, string> {
         (p.children ?? []).forEach((c) => {
           if (c.icon) map[c.name] = c.icon;
         });
-      })
+      }),
     );
   return map;
 }
@@ -164,7 +169,10 @@ export function iconKeyFor(name: string, kMap: Record<string, string>): string {
   return kMap[name] ?? KN[name] ?? (name.startsWith("その他") ? "dots" : "tag");
 }
 
-export function iconFor(name: string, kMap: Record<string, string>): LucideIcon {
+export function iconFor(
+  name: string,
+  kMap: Record<string, string>,
+): LucideIcon {
   return ICONS[iconKeyFor(name, kMap)] ?? Tag;
 }
 
@@ -175,5 +183,12 @@ export function CatIcon(props: {
   class?: string;
 }) {
   const Icon = () => iconFor(props.name, props.kMap);
-  return <Dynamic component={Icon()} size={props.size ?? 18} class={props.class} aria-hidden="true" />;
+  return (
+    <Dynamic
+      component={Icon()}
+      size={props.size ?? 18}
+      class={props.class}
+      aria-hidden="true"
+    />
+  );
 }

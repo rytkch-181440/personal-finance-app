@@ -10,7 +10,7 @@ export type ListTransactionsParams = {
 };
 
 export function listTransactions(
-  params: ListTransactionsParams = {}
+  params: ListTransactionsParams = {},
 ): Promise<Transaction[]> {
   const search = new URLSearchParams();
   if (params.from) search.set("occurred_from", params.from);
@@ -42,7 +42,7 @@ export function updateTransaction(
     amount: number;
     memo: string | null;
     source: "manual" | "csv";
-  }>
+  }>,
 ): Promise<Transaction> {
   return apiFetch<Transaction>(`/transactions/${id}`, {
     method: "PATCH",

@@ -38,7 +38,7 @@ function saveTokens(payload: TokenPayload) {
   window.localStorage.setItem(REFRESH_TOKEN_KEY, payload.refresh_token);
   window.localStorage.setItem(
     EXPIRES_AT_KEY,
-    String(Date.now() + payload.expires_in * 1000)
+    String(Date.now() + payload.expires_in * 1000),
   );
 }
 
@@ -52,7 +52,7 @@ export function clearAccessToken() {
 export class ApiError extends Error {
   constructor(
     public status: number,
-    message: string
+    message: string,
   ) {
     super(message);
     this.name = "ApiError";
@@ -120,7 +120,7 @@ function ensureFreshToken(): Promise<void> {
 async function doFetch<T>(
   path: string,
   options: { method?: string; body?: unknown },
-  retried: boolean
+  retried: boolean,
 ): Promise<T> {
   const token = getAccessToken();
   const headers: Record<string, string> = {};
@@ -153,7 +153,7 @@ async function doFetch<T>(
 
 export async function apiFetch<T>(
   path: string,
-  options: { method?: string; body?: unknown } = {}
+  options: { method?: string; body?: unknown } = {},
 ): Promise<T> {
   // 認証系エンドポイントでは期限切れトークンのリフレッシュを行わない
   if (!path.startsWith("/auth/")) await ensureFreshToken();

@@ -23,7 +23,9 @@ function kebab(key: string) {
  * React風の style オブジェクト（camelCase・数値px）を
  * Solid が要求する CSS 文字列に変換する。
  */
-export function css(style: Record<string, string | number | undefined>): string {
+export function css(
+  style: Record<string, string | number | undefined>,
+): string {
   return Object.entries(style)
     .filter(([, v]) => v !== undefined)
     .map(([k, v]) => {

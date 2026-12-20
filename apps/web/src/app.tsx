@@ -11,7 +11,10 @@ export default function App() {
       root={(props) => (
         <MetaProvider>
           <Title>Umaney | 家計簿</Title>
-          <Meta name="description" content="収入と支出をすっきり見える化する家計簿アプリ" />
+          <Meta
+            name="description"
+            content="収入と支出をすっきり見える化する家計簿アプリ"
+          />
           <AppShell>
             <Suspense>{props.children}</Suspense>
           </AppShell>

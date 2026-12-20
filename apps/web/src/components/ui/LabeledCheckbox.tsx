@@ -19,7 +19,7 @@ export function LabeledCheckbox(props: {
       class={cn(
         "inline-flex items-center gap-2.5 font-body text-[15px] text-body",
         props.disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
-        props.class
+        props.class,
       )}
     >
       <Checkbox.Input />
@@ -27,11 +27,16 @@ export function LabeledCheckbox(props: {
         class={cn(
           "inline-flex size-5 items-center justify-center rounded-sm transition-colors duration-fast ease-future",
           "border-[1.5px] border-border-strong bg-card",
-          "data-[checked]:border-none data-[checked]:bg-primary"
+          "data-[checked]:border-none data-[checked]:bg-primary",
         )}
       >
         <Checkbox.Indicator>
-          <Check size={12} stroke-width={2.4} class="text-white" aria-hidden="true" />
+          <Check
+            size={12}
+            stroke-width={2.4}
+            class="text-white"
+            aria-hidden="true"
+          />
         </Checkbox.Indicator>
       </Checkbox.Control>
       {props.label && <Checkbox.Label>{props.label}</Checkbox.Label>}

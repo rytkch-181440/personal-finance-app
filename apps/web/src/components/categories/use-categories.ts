@@ -23,7 +23,9 @@ export function useCategories() {
       setCategories(await listCategories());
       setError(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "カテゴリの取得に失敗しました。");
+      setError(
+        e instanceof Error ? e.message : "カテゴリの取得に失敗しました。",
+      );
     }
   };
 

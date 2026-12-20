@@ -1,6 +1,9 @@
 import { createMemo, createSignal, Show } from "solid-js";
 import { computeViewModel } from "@/lib/analysis/analysis-data";
-import { AnalysisSections, PeriodControls } from "@/components/analysis/analysis-sections";
+import {
+  AnalysisSections,
+  PeriodControls,
+} from "@/components/analysis/analysis-sections";
 import { useAnalysisData } from "@/components/analysis/use-analysis-data";
 
 function currentMonthKey() {
@@ -55,7 +58,11 @@ export default function AnalyticsPage() {
           />
         </header>
 
-        <AnalysisSections vm={vm()!} kMap={analysis.kMap} onFilterChange={setFilter} />
+        <AnalysisSections
+          vm={vm()!}
+          kMap={analysis.kMap}
+          onFilterChange={setFilter}
+        />
       </main>
     </Show>
   );

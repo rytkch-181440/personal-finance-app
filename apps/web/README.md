@@ -22,6 +22,8 @@ http://localhost:3000 で起動する。
 - `bun run build` — 本番ビルド（Nitro。出力先は `.output/`）
 - `bun run start` — ビルド済みサーバーの起動
 - `bun run lint` — ESLint（eslint-plugin-solid）
+- `bun run format` — Prettier でフォーマット
+- `bun run format:check` — フォーマット差分のチェック
 
 ## API接続設定
 
