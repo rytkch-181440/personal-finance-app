@@ -19,8 +19,10 @@
 ├── apps/web/          # Next.js フロントエンド
 ├── apps/mobile/       # NitroUI モバイルアプリ（iOS / Android）
 ├── backend/           # Go バックエンド（モジュール名: be）
+├── scripts/           # 開発用スクリプト（dev.sh など）
 ├── supabase/          # Supabase ローカル開発設定・マイグレーション
 ├── design/            # UI デザインモック（Git 管理対象外）
+├── Makefile           # 開発サーバー起動などのショートカットコマンド
 └── AGENTS.md          # 開発ルール・設計方針
 ```
 
@@ -68,6 +70,10 @@ cd backend
 起動:
 
 ```bash
+# プロジェクトルートから起動（air に PATH が通っていなくても GOPATH/bin から自動検出）
+make dev-be
+
+# または backend/ で直接実行
 cd backend
 air        # ホットリロード付き（推奨）
 # または
@@ -103,6 +109,20 @@ bun run android  # Android エミュレータで起動
 API の接続先は `apps/mobile/src/lib/api/client.ts` の `API_BASE_URL`（デフォルト: `http://127.0.0.1:8000`）を使用します。ネイティブモジュール設定やスペックを変更した場合は `bun run nitro-ui prepare` を実行してください（生成物である `.nitro/` は直接編集しないでください）。詳細は [apps/mobile/AGENTS.md](apps/mobile/AGENTS.md) を参照してください。
 
 ## 開発コマンド
+
+プロジェクトルートから `make` で一括・単体起動できます（`air` が `PATH` に通っていなくても `GOBIN` / `GOPATH/bin` から自動検出し、未導入時は `go run .` にフォールバックします）。
+
+```bash
+make dev           # Web（apps/web）と Backend（backend）を同時起動（Ctrl+C で一括停止）
+make dev-be        # Backend（backend）を単体起動
+make dev-web       # Web（apps/web）を単体起動
+make dev-mobile    # モバイル（apps/mobile）開発サーバーを起動
+make dev-ios       # モバイル（apps/mobile）を iOS シミュレータで起動
+make dev-android   # モバイル（apps/mobile）を Android エミュレータで起動
+make help          # 利用可能なコマンド一覧を表示
+```
+
+各プロジェクト個別のコマンド:
 
 ```bash
 # フロントエンド
